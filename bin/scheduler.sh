@@ -19,6 +19,7 @@ cd "$(dirname "$0")"
 if [ -e "config.sh" ]; then
         source ./config.sh
 else
+        echo "config.sh missing - copy config_example.sh to config.sh" >&2
         # set default values
         RTC=0
 fi

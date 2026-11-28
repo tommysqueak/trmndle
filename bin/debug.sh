@@ -12,6 +12,8 @@ cd "$(dirname "$0")"
 
 if [ -e "config.sh" ]; then
     . ./config.sh
+else
+    echo "config.sh missing - copy config_example.sh to config.sh" >&2
 fi
 if [ -e "utils.sh" ]; then
     . ./utils.sh
@@ -161,6 +163,11 @@ trmnl_section () {
 
 files_section () {
     section "files"
+    if [ -f "config.sh" ]; then
+        echo "config:            found"
+    else
+        echo "config:            MISSING - copy config_example.sh to config.sh"
+    fi
     printf 'SCREENSAVERFILE: %s\n' "$SCREENSAVERFILE"
     if [ -f "$SCREENSAVERFILE" ]; then
         ls -l "$SCREENSAVERFILE"

@@ -8,6 +8,8 @@ UPSTART_DIR="${UPSTART_DIR:-/etc/upstart}"
 # load configuration
 if [ -e "config.sh" ]; then
 	source ./config.sh
+else
+	echo "config.sh missing - copy config_example.sh to config.sh" >&2
 fi
 
 # load utils

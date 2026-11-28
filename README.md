@@ -54,15 +54,32 @@ The key requirement is a server that can provide PNG images in your Kindle's exa
    - Via USB: `extensions/` folder at root of Kindle volume
    - You should have `extensions/onlinescreensaver/bin/update.sh` and related files present.
 
-2. Edit `onlinescreensaver/bin/config.sh` with your settings:
+2. Copy `config_example.sh` to `config.sh` and edit it with your settings:
    - `TRMNL_BASE_URL` / `TRMNL_API_KEY` - Your TRMNL API endpoint and access token (update frequency comes from the API's `refresh_rate`)
    - `SCREENSAVERFILE` - Path to your screensaver image (the default normally works with linkss)
 
+   `cp config_example.sh config.sh` — `config.sh` is git-ignored, so your personal settings don't get accidently checked in or copied over.
+
    **Important:** Use an editor that supports Unix line endings (e.g., notepad++ on Windows)
+
+## Deploying
+
+Push updated files from a checkout to a Kindle with SSH access (USBNet or WiFi):
+
+```bash
+scp bin/* root@kindle:/mnt/us/extensions/onlinescreensaver/bin/
+scp menu.json config.xml root@kindle:/mnt/us/extensions/onlinescreensaver/
+```
+
+Replace `root@kindle` with your device's host or IP.
+
+Without SSH, copy the same files over USB instead.
+
+If scripts seem unchanged after a deploy, reboot the Kindle (see Troubleshooting).
 
 ## Configuration
 
-The main settings in `config.sh`:
+The main settings in `config.sh` (your local copy of `config_example.sh`):
 
 ```bash
 # TRMNL API - update frequency comes from the API's refresh_rate
@@ -140,8 +157,10 @@ Look for WiFi state changes, RTC timer settings, and any connection failures dur
 2. Delete the `onlinescreensaver` folder from extensions directory
 3. Reboot if you experience any residual behavior
 
+## Future
+- Test and verify changes in a real-ish kindle environment - https://github.com/katadelos/eink-emulator
+- Plugins - Trmnl becomes a plugin. Other fetch strategies become plugins e.g. simple url fetch on a schedule the O.G., Home-assistant.
+
 ## Disclaimer
 
 This extension has been tested primarily on Kindle Paperwhite 2 and other modern Kindle devices. While designed to be safe and reliable, you use this extension at your own risk. The event-driven architecture minimizes system impact, but as with any extension that manages power states, thorough testing is recommended.
-
-If issues occur, rebooting the Kindle will restore normal operation.

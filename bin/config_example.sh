@@ -1,5 +1,9 @@
 #############################################################################
 ### ONLINE-SCREENSAVER CONFIGURATION SETTINGS
+###
+### Copy this file to config.sh (same folder) and edit your settings:
+###   cp config_example.sh config.sh
+### config.sh is machine-specific and not tracked by git.
 #############################################################################
 
 # folder that holds the screensavers
@@ -11,7 +15,7 @@ SCREENSAVERFOLDER=/mnt/us/linkss/screensavers
 SCREENSAVERFILE=$SCREENSAVERFOLDER/bg_ss00.png
 
 # Whether to create log output (1) or not (0).
-LOGGING=1
+LOGGING=0
 
 # Where to log to - either /dev/stderr for console output, or an absolute
 # file path (beware that this may grow large over time!)
@@ -21,5 +25,6 @@ LOGFILE=/mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log
 # the temporary file to download the screensaver image to
 TMPFILE=/tmp/tmp.onlinescreensaver.png
 
+# TRMNL API - update frequency comes from the API's refresh_rate
 TRMNL_BASE_URL=
 TRMNL_API_KEY=

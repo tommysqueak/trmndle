@@ -35,9 +35,8 @@ The project is a shell script-based system that integrates with Amazon's Kindle 
 - WiFi state monitoring and recovery mechanisms
 - Battery-efficient suspend/wake logic with fallback modes
 
-**`bin/config.sh`** - Configuration file containing:
-- Update intervals and time-based schedules
-- Image URL and screensaver file paths
+**`bin/config_example.sh`** - Configuration template; users copy it to `bin/config.sh` (git-ignored, survives deploys) containing:
+- TRMNL API endpoint, key, and screensaver file paths
 - Power management settings
 - Network and logging configuration
 
@@ -76,7 +75,7 @@ The scheduler now operates purely on power state events instead of polling:
 ```
 
 ### Configuration Changes
-Edit `bin/config.sh` for:
+Edit `bin/config.sh` (created with `cp config_example.sh config.sh`) for:
 - Update frequency comes from the TRMNL API's `refresh_rate`; no schedule config
 
 ### Installation/Management via KUAL

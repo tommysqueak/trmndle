@@ -78,4 +78,16 @@ assert_contains "old image kept on empty api response" "OLDDATA" "$(cat "$SB/scr
 stub_count "download attempted with empty url" "curl -fsS" 1
 drop_sandbox
 
+# E: missing config.sh warns but the update still runs
+new_sandbox
+rm "$SB/config.sh"
+printf '%s' "$API_JSON" > "$SB/response.json"
+export STUB_CURL_API_BODY_FILE="$SB/response.json"
+export STUB_CURL_BODY_FILE="$SB/image_body"
+
+err=$(run_update 2>&1 >/dev/null)
+
+assert_contains "missing config.sh warned" "config.sh missing - copy config_example.sh to config.sh" "$err"
+
+drop_sandbox
 summary
