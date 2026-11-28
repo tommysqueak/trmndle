@@ -117,6 +117,7 @@ The extension coordinates carefully with Kindle's power management:
 - Verify `TRMNL_BASE_URL` is reachable and the API response contains an `image_url`
 - **After making config changes:** Always reboot the Kindle (hold power ~5 seconds → "Reboot"). The Kindle's USB filesystem can become wedged with old/corrupted script versions in memory, especially after mounting USB and editing files. Rebooting ensures changes take effect properly.
 - Check logs after expected update periods (e.g., after 1 hour with 8-minute intervals) - connectivity issues are often hidden in logs with no visible errors
+- SSH to the kindle and run `tail -f /tmp/onlinescreensaver_new.log`. Powering the kindle on/off or letting it go to sleep should trigger updates and log entries.
 
 **Monitoring via logs:** Enable `LOGGING=1` in config.sh and watch `/mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log`:
 ```bash

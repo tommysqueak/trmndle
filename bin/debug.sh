@@ -49,6 +49,42 @@ device_section () {
     fi
 }
 
+scheduler_section () {
+    section "scheduler"
+    if ps xa 2>/dev/null | grep -v grep | grep -q "scheduler.sh"; then
+        echo "scheduler process: RUNNING"
+        ps xa | grep -v grep | grep "scheduler.sh"
+        if ps xa 2>/dev/null | grep -v grep | grep -q "lipc-wait-event"; then
+            echo "event listener:    RUNNING"
+        else
+            echo "event listener:    NOT RUNNING (scheduler ends when lipc-wait-event dies)"
+        fi
+    else
+        echo "scheduler process: NOT RUNNING - no updates or RTC wakeups until started"
+        echo "  start:           /bin/sh /mnt/us/extensions/onlinescreensaver/bin/scheduler.sh &"
+    fi
+    if [ -f /etc/upstart/onlinescreensaver.conf ]; then
+        echo "upstart conf:      installed"
+    else
+        echo "upstart conf:      NOT installed (auto-start disabled - run enable.sh)"
+    fi
+    if have initctl; then
+        printf 'upstart job:       %s\n' "$(initctl status onlinescreensaver 2>/dev/null || echo unknown)"
+    fi
+    if [ -f /tmp/onlinescreensaver_new.log ]; then
+        printf 'RAM log:           %s lines\n' "$(wc -l < /tmp/onlinescreensaver_new.log | tr -d ' ')"
+        tail -n 3 /tmp/onlinescreensaver_new.log
+    else
+        echo "RAM log:           absent (no activity since last flush, or LOGGING=0)"
+    fi
+    if [ -f refresh_rate ]; then
+        printf 'refresh_rate file: %s\n' "$(cat refresh_rate)"
+        ls -l refresh_rate | awk '{print "  last written:", $6, $7, $8}'
+    else
+        echo "refresh_rate file: absent (no update has persisted one; 300s fallback applies)"
+    fi
+}
+
 refresh_section () {
     section "refresh"
     if [ -f refresh_rate ]; then
@@ -159,12 +195,14 @@ logs_section () {
 
 case "${1:-all}" in
     device)   device_section ;;
+    scheduler) scheduler_section ;;
     refresh)  refresh_section ;;
     network)  network_section ;;
     trmnl)    trmnl_section ;;
     files)    files_section ;;
     logs)     logs_section ;;
     all)      device_section
+              scheduler_section
               refresh_section
               network_section
               trmnl_section

@@ -20,6 +20,7 @@ EOF
 new_sandbox () {
     SB="$(mktemp -d "${TMPDIR:-/tmp}/onlinescreensaver-test.XXXXXX")"
     cp "$ROOT"/bin/*.sh "$SB/"
+    cp "$ROOT"/bin/onlinescreensaver.conf "$SB/"
     mkdir -p "$SB/screensavers"
     write_config ""
     STUB_LOG="$SB/stubs.log"

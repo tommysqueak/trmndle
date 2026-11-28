@@ -1,0 +1,8 @@
+#!/bin/sh
+: "${STUB_LOG:=/dev/null}"
+echo "initctl $*" >> "$STUB_LOG"
+if [ "$1" = "status" ]; then
+	: "${INITCTL_STATE:=start/running, process 4242}"
+	printf '%s %s\n' "$2" "$INITCTL_STATE"
+fi
+exit 0

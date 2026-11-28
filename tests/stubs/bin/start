@@ -1,0 +1,10 @@
+#!/bin/sh
+: "${STUB_LOG:=/dev/null}"
+echo "start $*" >> "$STUB_LOG"
+: "${START_FAILS:=0}"
+calls=$(cat "${START_COUNT_FILE:-/tmp/start.calls}" 2>/dev/null)
+calls=${calls:-0}
+calls=$(( calls + 1 ))
+echo "$calls" > "${START_COUNT_FILE:-/tmp/start.calls}"
+[ "$calls" -gt "$START_FAILS" ] && exit 0
+exit 1
