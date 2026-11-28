@@ -1,6 +1,14 @@
-# Online Screensaver for Kindle
+# Trmndle
+
+Turn 
 
 An event-driven screensaver extension that automatically fetches images from a URL at scheduled intervals. Originally developed by [peterson on MobileRead forums](https://www.mobileread.com/forums/showthread.php?t=236104) and enhanced with significant power management improvements, this version transforms your Kindle into an ultra-low-power, always-on display perfect for Home Assistant dashboards, weather displays, or any application that can serve Kindle-compatible full-screen images.
+
+## What You Need
+
+- A KOReader-compatible device with [KOReader](https://github.com/koreader/koreader) installed
+  - Kindles need jailbreaking first: [instructions](https://github.com/usetrmnl/trmnl-kindle)
+- A TRMNL [BYOD license](https://shop.trmnl.com/products/byod), a [BYOD/S setup](https://docs.trmnl.com/go/diy/byod-s), or your own BYOS server
 
 ## Key Features
 
@@ -20,6 +28,14 @@ An event-driven screensaver extension that automatically fetches images from a U
 - USB-safe logging system prevents FAT corruption during USB mass storage mode  
 - Automatic RTC wakeup scheduling prevents indefinite sleep
 - Works across Kindle generations with unified event-driven approach
+
+
+What You Need
+
+    A KOReader-compatible device with KOReader installed
+        Kindles need jailbreaking first: instructions
+    A TRMNL BYOD license, a BYOD/S setup, or your own BYOS server
+
 
 ## How It Works
 
@@ -156,6 +172,23 @@ Look for WiFi state changes, RTC timer settings, and any connection failures dur
 1. Use KUAL menu to disable auto-updates first
 2. Delete the `onlinescreensaver` folder from extensions directory
 3. Reboot if you experience any residual behavior
+
+## Development
+
+Tools are defined in `.mise.toml`, run `mise install` to install.
+
+```bash
+shfmt -d bin/*.sh tests/*.sh           # check formatting
+shfmt -w bin/*.sh tests/*.sh           # format
+shellcheck -s sh bin/*.sh tests/*.sh   # lint
+tests/run.sh                           # run test suite
+```
+
+### Code style
+
+- Code style follows google.github.io/styleguide/shellguide.html
+- Formatting rules in `.editorconfig`.
+- Shell scripts must stay POSIX `/bin/sh` — the Kindle's shell is BusyBox, so no bashisms.
 
 ## Future
 - Test and verify changes in a real-ish kindle environment - https://github.com/katadelos/eink-emulator

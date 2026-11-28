@@ -3,76 +3,83 @@
 ##############################################################################
 #
 # Fetch screensaver from a configurable URL.
+#
+##############################################################################
+
+# change to directory of this script
 cd "$(dirname "$0")"
+
 # load configuration
 if [ -e "config.sh" ]; then
-    source ./config.sh
+  . ./config.sh
 else
-    echo "config.sh missing - copy config_example.sh to config.sh" >&2
-    TMPFILE=/tmp/tmp.onlinescreensaver.png
+  echo "config.sh missing - copy config_example.sh to config.sh" >&2
+  # set default values
+  TMPFILE=/tmp/tmp.onlinescreensaver.png
 fi
 
 # load utils
 if [ -e "utils.sh" ]; then
-    source ./utils.sh
+  . ./utils.sh
 else
-    echo "Could not find utils.sh in `pwd`"
-    exit
+  echo "Could not find utils.sh in $(pwd)" >&2
+  exit
 fi
 
 # load trmnl utils
 if [ -e "trmnl.sh" ]; then
-    source ./trmnl.sh
+  . ./trmnl.sh
 else
-    echo "Could not find trmnl.sh in `pwd`"
-    exit
+  echo "Could not find trmnl.sh in $(pwd)" >&2
+  exit
 fi
 
 # Check WiFi connection status
-WIFI_CONNECTION=`lipc-get-prop com.lab126.wifid cmState`
-logger "WiFi connection state: $WIFI_CONNECTION"
+wifi_connection="$(lipc-get-prop com.lab126.wifid cmState)"
+logger "WiFi connection state: ${wifi_connection}"
 
 # TRMNL roundtrip: call Trmnl -> get image url -> continue as usual with that image url
-IMAGE_URL="$(get_trmnl_image)"
+image_url="$(get_trmnl_image)"
 
 # Capture curl output and exit code for detailed logging
-CURL_OUTPUT=$(curl -fsS -m 20 -o "$TMPFILE" "$IMAGE_URL" 2>&1)
-CURL_EXIT_CODE=$?
+curl_output="$(curl -fsS -m 20 -o "${TMPFILE}" "${image_url}" 2>&1)"
+curl_exit_code=$?
 
-if [ $CURL_EXIT_CODE -eq 0 ]; then
-    mv $TMPFILE $SCREENSAVERFILE
-    logger "Screen saver image updated successfully from $IMAGE_URL"
-    # refresh screen
-    if [ `lipc-get-prop com.lab126.powerd status | grep "Ready" | wc -l` -gt 0 ] || [ `lipc-get-prop com.lab126.powerd status | grep "Screen Saver" | wc -l` -gt 0 ]
-    then
-        logger "Updating image on screen"
-        eips -f -g $SCREENSAVERFILE
-    fi
+if [ "${curl_exit_code}" -eq 0 ]; then
+  mv "${TMPFILE}" "${SCREENSAVERFILE}"
+  logger "Screen saver image updated successfully from ${image_url}"
+  # refresh screen
+  if [ "$(lipc-get-prop com.lab126.powerd status | grep "Ready" | wc -l)" -gt 0 ] \
+    || [ "$(lipc-get-prop com.lab126.powerd status | grep "Screen Saver" | wc -l)" -gt 0 ]; then
+    logger "Updating image on screen"
+    eips -f -g "${SCREENSAVERFILE}"
+  fi
 else
-    # Log detailed curl failure information
-    logger "curl failed with exit code $CURL_EXIT_CODE when downloading $IMAGE_URL"
-    echo "$(date): curl failed with exit code $CURL_EXIT_CODE when downloading $IMAGE_URL" >> $LOGFILE
+  # Log detailed curl failure information
+  fail_msg="curl failed with exit code ${curl_exit_code} when downloading ${image_url}"
+  logger "${fail_msg}"
+  echo "$(date): ${fail_msg}" >> "${LOGFILE}"
 
-    # Log curl error output if available
-    if [ -n "$CURL_OUTPUT" ]; then
-        echo "$(date): curl error output: $CURL_OUTPUT" >> $LOGFILE
-        logger "curl error: $CURL_OUTPUT"
-    fi
+  # Log curl error output if available
+  if [ -n "${curl_output}" ]; then
+    echo "$(date): curl error output: ${curl_output}" >> "${LOGFILE}"
+    logger "curl error: ${curl_output}"
+  fi
 
-    # Log common curl exit code meanings
-    case $CURL_EXIT_CODE in
-        6) echo "$(date): curl error: Could not resolve host" >> $LOGFILE ;;
-        7) echo "$(date): curl error: Could not connect to host" >> $LOGFILE ;;
-        22) echo "$(date): curl error: HTTP response >= 400" >> $LOGFILE ;;
-        28) echo "$(date): curl error: Operation timed out" >> $LOGFILE ;;
-        *) echo "$(date): curl error: Unknown exit code $CURL_EXIT_CODE" >> $LOGFILE ;;
-    esac
-    
-    # Clean up temp file if it exists but is incomplete
-    if [ -f $TMPFILE ]; then
-        rm -f $TMPFILE
-        logger "Removed incomplete temporary file $TMPFILE"
-    fi
+  # Log common curl exit code meanings
+  case "${curl_exit_code}" in
+    6) echo "$(date): curl error: Could not resolve host" >> "${LOGFILE}" ;;
+    7) echo "$(date): curl error: Could not connect to host" >> "${LOGFILE}" ;;
+    22) echo "$(date): curl error: HTTP response >= 400" >> "${LOGFILE}" ;;
+    28) echo "$(date): curl error: Operation timed out" >> "${LOGFILE}" ;;
+    *) echo "$(date): curl error: Unknown exit code ${curl_exit_code}" >> "${LOGFILE}" ;;
+  esac
 
-    exit 1
+  # Clean up temp file if it exists but is incomplete
+  if [ -f "${TMPFILE}" ]; then
+    rm -f "${TMPFILE}"
+    logger "Removed incomplete temporary file ${TMPFILE}"
+  fi
+
+  exit 1
 fi

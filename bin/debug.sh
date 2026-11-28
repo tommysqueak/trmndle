@@ -11,210 +11,221 @@
 cd "$(dirname "$0")"
 
 if [ -e "config.sh" ]; then
-    . ./config.sh
+  . ./config.sh
 else
-    echo "config.sh missing - copy config_example.sh to config.sh" >&2
+  echo "config.sh missing - copy config_example.sh to config.sh" >&2
 fi
 if [ -e "utils.sh" ]; then
-    . ./utils.sh
+  . ./utils.sh
 fi
 
-section () {
-    printf '\n=== %s ===\n' "$1"
+section() {
+  printf '\n=== %s ===\n' "$1"
 }
 
-have () {
-    type "$1" >/dev/null 2>&1
+have() {
+  type "$1" > /dev/null 2>&1
 }
 
-device_section () {
-    section "device"
-    if have eips; then
-        eips -i
+device_section() {
+  section "device"
+  if have eips; then
+    eips -i
+  else
+    echo "eips not found"
+  fi
+  if have powerd_test; then
+    powerd_test -s | grep "Battery Level"
+  else
+    echo "powerd_test not found"
+  fi
+  if have lipc-get-prop; then
+    printf 'wifi cmState: %s\n' "$(lipc-get-prop com.lab126.wifid cmState)"
+    if is_userstore_available; then
+      echo "userstore: available"
     else
-        echo "eips not found"
+      echo "userstore: NOT available (USB mass storage active)"
     fi
-    if have powerd_test; then
-        powerd_test -s | grep "Battery Level"
-    else
-        echo "powerd_test not found"
-    fi
-    if have lipc-get-prop; then
-        printf 'wifi cmState: %s\n' "$(lipc-get-prop com.lab126.wifid cmState)"
-        if is_userstore_available; then
-            echo "userstore: available"
-        else
-            echo "userstore: NOT available (USB mass storage active)"
-        fi
-    else
-        echo "lipc-get-prop not found"
-    fi
+  else
+    echo "lipc-get-prop not found"
+  fi
 }
 
-scheduler_section () {
-    section "scheduler"
-    if ps xa 2>/dev/null | grep -v grep | grep -q "scheduler.sh"; then
-        echo "scheduler process: RUNNING"
-        ps xa | grep -v grep | grep "scheduler.sh"
-        if ps xa 2>/dev/null | grep -v grep | grep -q "lipc-wait-event"; then
-            echo "event listener:    RUNNING"
-        else
-            echo "event listener:    NOT RUNNING (scheduler ends when lipc-wait-event dies)"
-        fi
+scheduler_section() {
+  section "scheduler"
+  if ps xa 2> /dev/null | grep -v grep | grep -q "scheduler.sh"; then
+    echo "scheduler process: RUNNING"
+    ps xa | grep -v grep | grep "scheduler.sh"
+    if ps xa 2> /dev/null | grep -v grep | grep -q "lipc-wait-event"; then
+      echo "event listener:    RUNNING"
     else
-        echo "scheduler process: NOT RUNNING - no updates or RTC wakeups until started"
-        echo "  start:           /bin/sh /mnt/us/extensions/onlinescreensaver/bin/scheduler.sh &"
+      echo "event listener:    NOT RUNNING (scheduler ends when lipc-wait-event dies)"
     fi
-    if [ -f /etc/upstart/onlinescreensaver.conf ]; then
-        echo "upstart conf:      installed"
-    else
-        echo "upstart conf:      NOT installed (auto-start disabled - run enable.sh)"
-    fi
-    if have initctl; then
-        printf 'upstart job:       %s\n' "$(initctl status onlinescreensaver 2>/dev/null || echo unknown)"
-    fi
-    if [ -f /tmp/onlinescreensaver_new.log ]; then
-        printf 'RAM log:           %s lines\n' "$(wc -l < /tmp/onlinescreensaver_new.log | tr -d ' ')"
-        tail -n 3 /tmp/onlinescreensaver_new.log
-    else
-        echo "RAM log:           absent (no activity since last flush, or LOGGING=0)"
-    fi
-    if [ -f refresh_rate ]; then
-        printf 'refresh_rate file: %s\n' "$(cat refresh_rate)"
-        ls -l refresh_rate | awk '{print "  last written:", $6, $7, $8}'
-    else
-        echo "refresh_rate file: absent (no update has persisted one; 300s fallback applies)"
-    fi
+  else
+    echo "scheduler process: NOT RUNNING - no updates or RTC wakeups until started"
+    echo "  start:           /bin/sh /mnt/us/extensions/onlinescreensaver/bin/scheduler.sh &"
+  fi
+  if [ -f /etc/upstart/onlinescreensaver.conf ]; then
+    echo "upstart conf:      installed"
+  else
+    echo "upstart conf:      NOT installed (auto-start disabled - run enable.sh)"
+  fi
+  if have initctl; then
+    printf 'upstart job:       %s\n' "$(initctl status onlinescreensaver 2> /dev/null || echo unknown)"
+  fi
+  if [ -f /tmp/onlinescreensaver_new.log ]; then
+    printf 'RAM log:           %s lines\n' "$(wc -l < /tmp/onlinescreensaver_new.log | tr -d ' ')"
+    tail -n 3 /tmp/onlinescreensaver_new.log
+  else
+    echo "RAM log:           absent (no activity since last flush, or LOGGING=0)"
+  fi
+  if [ -f refresh_rate ]; then
+    printf 'refresh_rate file: %s\n' "$(cat refresh_rate)"
+    ls -l refresh_rate | awk '{print "  last written:", $6, $7, $8}'
+  else
+    echo "refresh_rate file: absent (no update has persisted one; 300s fallback applies)"
+  fi
 }
 
-refresh_section () {
-    section "refresh"
-    if [ -f refresh_rate ]; then
-        printf 'refresh_rate: %s seconds\n' "$(cat refresh_rate)"
-    else
-        echo "no refresh_rate stored yet (no successful update)"
-    fi
-    if [ ! -e "scheduler.sh" ]; then
-        echo "scheduler.sh not found"
-        return
-    fi
-    if ! have lipc-wait-event; then
-        echo "lipc-wait-event not found"
-        return
-    fi
-    # load scheduler.sh without entering its event loop
-    TMPBIN=$(mktemp -d 2>/dev/null) || TMPBIN="/tmp/.debug-shims.$$"
-    mkdir -p "$TMPBIN"
-    printf '#!/bin/sh\nexit 0\n' > "$TMPBIN/lipc-wait-event"
-    chmod +x "$TMPBIN/lipc-wait-event"
-    OLDPATH=$PATH
-    PATH="$TMPBIN:$PATH"
-    export PATH
-    NEXT_UPDATE=$(sh -c '
-        . ./scheduler.sh
-        get_next_update_seconds
-    ')
-    PATH=$OLDPATH
-    rm -rf "$TMPBIN"
-    printf 'next update in %s seconds\n' "$NEXT_UPDATE"
+refresh_section() {
+  section "refresh"
+  if [ -f refresh_rate ]; then
+    printf 'refresh_rate: %s seconds\n' "$(cat refresh_rate)"
+  else
+    echo "no refresh_rate stored yet (no successful update)"
+  fi
+  if [ ! -e "scheduler.sh" ]; then
+    echo "scheduler.sh not found"
+    return
+  fi
+  if ! have lipc-wait-event; then
+    echo "lipc-wait-event not found"
+    return
+  fi
+  # load scheduler.sh without entering its event loop
+  local tmpbin
+  tmpbin="$(mktemp -d 2> /dev/null)" || tmpbin="/tmp/.debug-shims.$$"
+  mkdir -p "${tmpbin}"
+  printf '#!/bin/sh\nexit 0\n' > "${tmpbin}/lipc-wait-event"
+  chmod +x "${tmpbin}/lipc-wait-event"
+  local oldpath="${PATH}"
+  PATH="${tmpbin}:${PATH}"
+  export PATH
+  local next_update
+  next_update="$(sh -c '
+    . ./scheduler.sh
+    get_next_update_seconds
+  ')"
+  PATH="${oldpath}"
+  rm -rf "${tmpbin}"
+  printf 'next update in %s seconds\n' "${next_update}"
 }
 
-network_section () {
-    section "network"
-    if have lipc-get-prop; then
-        printf 'wifi cmState: %s\n' "$(lipc-get-prop com.lab126.wifid cmState)"
-    fi
-    if ! have curl; then
-        echo "curl not found"
-        return
-    fi
-    [ -n "$TRMNL_BASE_URL" ] || return
-    if curl -fs -m 5 -o /dev/null "$TRMNL_BASE_URL" 2>/dev/null; then
-        echo "reachable:   $TRMNL_BASE_URL"
-    else
-        echo "UNREACHABLE: $TRMNL_BASE_URL"
-    fi
+network_section() {
+  section "network"
+  if have lipc-get-prop; then
+    printf 'wifi cmState: %s\n' "$(lipc-get-prop com.lab126.wifid cmState)"
+  fi
+  if ! have curl; then
+    echo "curl not found"
+    return
+  fi
+  [ -n "${TRMNL_BASE_URL}" ] || return
+  if curl -fs -m 5 -o /dev/null "${TRMNL_BASE_URL}" 2> /dev/null; then
+    echo "reachable:   ${TRMNL_BASE_URL}"
+  else
+    echo "UNREACHABLE: ${TRMNL_BASE_URL}"
+  fi
 }
 
-trmnl_section () {
-    section "trmnl"
-    if [ -z "$TRMNL_BASE_URL" ] || [ -z "$TRMNL_API_KEY" ]; then
-        echo "TRMNL not configured (set TRMNL_BASE_URL and TRMNL_API_KEY in config.sh)"
-        return
-    fi
-    if [ ! -e "trmnl.sh" ]; then
-        echo "trmnl.sh not found"
-        return
-    fi
-    . ./trmnl.sh
-    printf 'panel dimensions: %s\n' "$(get_kindle_dimensions)"
-    echo "dry run: same read-only API call an update makes (key not printed)"
-    IMAGE_URL=$(get_trmnl_image)
-    if [ -n "$IMAGE_URL" ]; then
-        printf 'parsed image_url: %s\n' "$IMAGE_URL"
-    else
-        echo "no image_url parsed"
-    fi
-    if [ -f /tmp/onlinescreensaver_new.log ]; then
-        echo "--- recent log lines ---"
-        tail -n 5 /tmp/onlinescreensaver_new.log
-    fi
+trmnl_section() {
+  section "trmnl"
+  if [ -z "${TRMNL_BASE_URL}" ] || [ -z "${TRMNL_API_KEY}" ]; then
+    echo "TRMNL not configured (set TRMNL_BASE_URL and TRMNL_API_KEY in config.sh)"
+    return
+  fi
+  if [ ! -e "trmnl.sh" ]; then
+    echo "trmnl.sh not found"
+    return
+  fi
+  . ./trmnl.sh
+  printf 'panel dimensions: %s\n' "$(get_kindle_dimensions)"
+  echo "dry run: same read-only API call an update makes (key not printed)"
+  local image_url
+  image_url="$(get_trmnl_image)"
+  if [ -n "${image_url}" ]; then
+    printf 'parsed image_url: %s\n' "${image_url}"
+  else
+    echo "no image_url parsed"
+  fi
+  if [ -f /tmp/onlinescreensaver_new.log ]; then
+    echo "--- recent log lines ---"
+    tail -n 5 /tmp/onlinescreensaver_new.log
+  fi
 }
 
-files_section () {
-    section "files"
-    if [ -f "config.sh" ]; then
-        echo "config:            found"
-    else
-        echo "config:            MISSING - copy config_example.sh to config.sh"
-    fi
-    printf 'SCREENSAVERFILE: %s\n' "$SCREENSAVERFILE"
-    if [ -f "$SCREENSAVERFILE" ]; then
-        ls -l "$SCREENSAVERFILE"
-    else
-        echo "  missing"
-    fi
-    printf 'TMPFILE: %s\n' "$TMPFILE"
-    if [ -f "$TMPFILE" ]; then
-        ls -l "$TMPFILE"
-    else
-        echo "  absent"
-    fi
-    if [ -d "$SCREENSAVERFOLDER" ]; then
-        echo "screensaver folder (newest first):"
-        ls -lt "$SCREENSAVERFOLDER" 2>/dev/null | head -n 6
-    fi
+files_section() {
+  section "files"
+  if [ -f "config.sh" ]; then
+    echo "config:            found"
+  else
+    echo "config:            MISSING - copy config_example.sh to config.sh"
+  fi
+  printf 'SCREENSAVERFILE: %s\n' "${SCREENSAVERFILE}"
+  if [ -f "${SCREENSAVERFILE}" ]; then
+    ls -l "${SCREENSAVERFILE}"
+  else
+    echo "  missing"
+  fi
+  printf 'TMPFILE: %s\n' "${TMPFILE}"
+  if [ -f "${TMPFILE}" ]; then
+    ls -l "${TMPFILE}"
+  else
+    echo "  absent"
+  fi
+  if [ -d "${SCREENSAVERFOLDER}" ]; then
+    echo "screensaver folder (newest first):"
+    ls -lt "${SCREENSAVERFOLDER}" 2> /dev/null | head -n 6
+  fi
 }
 
-logs_section () {
-    section "logs"
-    printf 'LOGFILE: %s\n' "$LOGFILE"
-    if [ -f "$LOGFILE" ]; then
-        tail -n 30 "$LOGFILE"
-    else
-        echo "  no log file yet"
-    fi
-    if [ -f /tmp/onlinescreensaver_new.log ]; then
-        echo "--- unflushed temp log ($(wc -c < /tmp/onlinescreensaver_new.log | tr -d ' ') bytes, last lines) ---"
-        tail -n 10 /tmp/onlinescreensaver_new.log
-    fi
+logs_section() {
+  section "logs"
+  printf 'LOGFILE: %s\n' "${LOGFILE}"
+  if [ -f "${LOGFILE}" ]; then
+    tail -n 30 "${LOGFILE}"
+  else
+    echo "  no log file yet"
+  fi
+  if [ -f /tmp/onlinescreensaver_new.log ]; then
+    echo "--- unflushed temp log ($(wc -c < /tmp/onlinescreensaver_new.log | tr -d ' ') bytes, last lines) ---"
+    tail -n 10 /tmp/onlinescreensaver_new.log
+  fi
 }
 
-case "${1:-all}" in
-    device)   device_section ;;
+main() {
+  case "${1:-all}" in
+    device) device_section ;;
     scheduler) scheduler_section ;;
-    refresh)  refresh_section ;;
-    network)  network_section ;;
-    trmnl)    trmnl_section ;;
-    files)    files_section ;;
-    logs)     logs_section ;;
-    all)      device_section
-              scheduler_section
-              refresh_section
-              network_section
-              trmnl_section
-              files_section
-              logs_section ;;
-    *)        printf 'usage: %s [device|refresh|network|trmnl|files|logs|all]\n' "$0" >&2
-              exit 2 ;;
-esac
+    refresh) refresh_section ;;
+    network) network_section ;;
+    trmnl) trmnl_section ;;
+    files) files_section ;;
+    logs) logs_section ;;
+    all)
+      device_section
+      scheduler_section
+      refresh_section
+      network_section
+      trmnl_section
+      files_section
+      logs_section
+      ;;
+    *)
+      printf 'usage: %s [device|refresh|network|trmnl|files|logs|all]\n' "$0" >&2
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"

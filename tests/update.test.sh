@@ -4,15 +4,15 @@
 
 API_JSON='{"status":0,"image_url":"http:\/\/image.example\/img.png","filename":"screen-a0f848-1795105057","refresh_rate":900,"reset_firmware":false,"update_firmware":false,"firmware_url":null,"special_function":"sleep","maximum_compatibility":false,"image_url_timeout":30}'
 
-run_update () {
-    ( cd "$SB" && sh ./update.sh )
+run_update() {
+  (cd "${SB}" && sh ./update.sh)
 }
 
 new_sandbox
-printf 'PNGDATA-FOR-TEST' > "$SB/image_body"
+printf 'PNGDATA-FOR-TEST' > "${SB}/image_body"
 
 # A: two-step flow while powerd reports Screen Saver state
-set_lipc_output com.lab126.powerd status <<'EOF'
+set_lipc_output com.lab126.powerd status << 'EOF'
 Powerd state: Screen Saver
 Remaining time in this state: 63.000000
 defer_suspend:0
@@ -25,69 +25,69 @@ Charging: No
 batt_full=0
 Battery logging: On
 EOF
-printf '%s' "$API_JSON" > "$SB/response.json"
-export STUB_CURL_API_BODY_FILE="$SB/response.json"
-export STUB_CURL_BODY_FILE="$SB/image_body"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_BODY_FILE="${SB}/image_body"
 
-run_update >/dev/null 2>&1
+run_update > /dev/null 2>&1
 
-assert_contains "image written to SCREENSAVERFILE" "PNGDATA-FOR-TEST" "$(cat "$SB/screensavers/bg_ss00.png")"
-if [ -f "$SB/tmp.png" ]; then fail "temp file removed after success"; else pass; fi
-stub_count "trmnl image downloaded" "curl -fsS -m 20 -o $SB/tmp.png http://image.example/img.png" 1
-stub_called "screen refreshed via eips" "eips -f -g $SB/screensavers/bg_ss00.png"
-api_line=$(grep -n "curl -sL" "$STUB_LOG" | head -1 | cut -d: -f1)
-img_line=$(grep -n "curl -fsS" "$STUB_LOG" | head -1 | cut -d: -f1)
-if [ -n "$api_line" ] && [ -n "$img_line" ] && [ "$api_line" -lt "$img_line" ]; then pass; else fail "api call precedes image download"; fi
+assert_contains "image written to SCREENSAVERFILE" "PNGDATA-FOR-TEST" "$(cat "${SB}/screensavers/bg_ss00.png")"
+if [ -f "${SB}/tmp.png" ]; then fail "temp file removed after success"; else pass; fi
+stub_count "trmnl image downloaded" "curl -fsS -m 20 -o ${SB}/tmp.png http://image.example/img.png" 1
+stub_called "screen refreshed via eips" "eips -f -g ${SB}/screensavers/bg_ss00.png"
+api_line="$(grep -n "curl -sL" "${STUB_LOG}" | head -1 | cut -d: -f1)"
+img_line="$(grep -n "curl -fsS" "${STUB_LOG}" | head -1 | cut -d: -f1)"
+if [ -n "${api_line}" ] && [ -n "${img_line}" ] && [ "${api_line}" -lt "${img_line}" ]; then pass; else fail "api call precedes image download"; fi
 drop_sandbox
 
 # B: image still written when device is active (no screen refresh)
 new_sandbox
-printf 'PNGDATA-FOR-TEST' > "$SB/image_body"
-printf '%s' "$API_JSON" > "$SB/response.json"
-export STUB_CURL_API_BODY_FILE="$SB/response.json"
-export STUB_CURL_BODY_FILE="$SB/image_body"
+printf 'PNGDATA-FOR-TEST' > "${SB}/image_body"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_BODY_FILE="${SB}/image_body"
 
-run_update >/dev/null 2>&1
+run_update > /dev/null 2>&1
 
-assert_contains "image written while active" "PNGDATA-FOR-TEST" "$(cat "$SB/screensavers/bg_ss00.png")"
+assert_contains "image written while active" "PNGDATA-FOR-TEST" "$(cat "${SB}/screensavers/bg_ss00.png")"
 stub_count "no eips refresh while active" "eips -f -g" 0
 drop_sandbox
 
 # C: download failure keeps old image and logs the exit code
 new_sandbox
-printf 'OLDDATA' > "$SB/screensavers/bg_ss00.png"
-printf '%s' "$API_JSON" > "$SB/response.json"
-export STUB_CURL_API_BODY_FILE="$SB/response.json"
+printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_EXIT=4
 
-run_update >/dev/null 2>&1
+run_update > /dev/null 2>&1
 
-assert_contains "old image kept on curl failure" "OLDDATA" "$(cat "$SB/screensavers/bg_ss00.png")"
-if [ -f "$SB/tmp.png" ]; then fail "incomplete temp file cleaned up"; else pass; fi
-assert_contains "curl exit code logged" "curl failed with exit code 4" "$(cat "$SB/test.log")"
+assert_contains "old image kept on curl failure" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
+if [ -f "${SB}/tmp.png" ]; then fail "incomplete temp file cleaned up"; else pass; fi
+assert_contains "curl exit code logged" "curl failed with exit code 4" "$(cat "${SB}/test.log")"
 drop_sandbox
 
 # D: empty API response - download attempted with empty url, old image kept
 new_sandbox
-printf 'OLDDATA' > "$SB/screensavers/bg_ss00.png"
+printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
 export STUB_CURL_BODY=""
 
-run_update >/dev/null 2>&1
+run_update > /dev/null 2>&1
 
-assert_contains "old image kept on empty api response" "OLDDATA" "$(cat "$SB/screensavers/bg_ss00.png")"
+assert_contains "old image kept on empty api response" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
 stub_count "download attempted with empty url" "curl -fsS" 1
 drop_sandbox
 
 # E: missing config.sh warns but the update still runs
 new_sandbox
-rm "$SB/config.sh"
-printf '%s' "$API_JSON" > "$SB/response.json"
-export STUB_CURL_API_BODY_FILE="$SB/response.json"
-export STUB_CURL_BODY_FILE="$SB/image_body"
+rm "${SB}/config.sh"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_BODY_FILE="${SB}/image_body"
 
-err=$(run_update 2>&1 >/dev/null)
+err="$(run_update 2>&1 > /dev/null)"
 
-assert_contains "missing config.sh warned" "config.sh missing - copy config_example.sh to config.sh" "$err"
+assert_contains "missing config.sh warned" "config.sh missing - copy config_example.sh to config.sh" "${err}"
 
 drop_sandbox
 summary

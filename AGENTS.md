@@ -74,6 +74,18 @@ The scheduler now operates purely on power state events instead of polling:
 /mnt/us/extensions/onlinescreensaver/bin/update.sh
 ```
 
+### Formatting and linting
+
+Tools defined in `.mise.toml` and style rules in `.editorconfig`.
+
+Scripts must stay POSIX `/bin/sh` (Kindle BusyBox) — no bashisms.
+
+```bash
+mise exec -- shfmt -d bin/*.sh tests/*.sh           # check formatting
+mise exec -- shfmt -w bin/*.sh tests/*.sh           # format
+mise exec -- shellcheck -s sh bin/*.sh tests/*.sh   # lint
+```
+
 ### Configuration Changes
 Edit `bin/config.sh` (created with `cp config_example.sh config.sh`) for:
 - Update frequency comes from the TRMNL API's `refresh_rate`; no schedule config

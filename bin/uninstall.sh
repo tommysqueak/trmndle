@@ -1,8 +1,9 @@
-FOLDER=/mnt/us/extensions/onlinescreensaver/
-# remove the screensaver folder
-if [ -d "$FOLDER" ]; then
-    echo "Removing screensaver folder $FOLDER"
-    rm -rf "$FOLDER"
+#!/bin/sh
+
+folder=/mnt/us/extensions/onlinescreensaver/
+if [ -d "${folder}" ]; then
+  echo "Removing screensaver folder ${folder}"
+  rm -rf "${folder}"
 else
-    echo "Screensaver folder $FOLDER does not exist, nothing to remove."
+  echo "Screensaver folder ${folder} does not exist, nothing to remove."
 fi

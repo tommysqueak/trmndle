@@ -5,23 +5,22 @@ cd "$(dirname "$0")"
 
 # load configuration
 if [ -e "config.sh" ]; then
-	source ./config.sh
+  . ./config.sh
 else
-	echo "config.sh missing - copy config_example.sh to config.sh" >&2
+  echo "config.sh missing - copy config_example.sh to config.sh" >&2
 fi
 
 # load utils
 if [ -e "utils.sh" ]; then
-	source ./utils.sh
+  . ./utils.sh
 else
-	echo "Could not find utils.sh in `pwd`"
-	exit
+  echo "Could not find utils.sh in $(pwd)" >&2
+  exit
 fi
 
-# forever and ever, try to update the screensaver
 logger "Disabling online screensaver auto-update"
 
-stop onlinescreensaver || true      
+stop onlinescreensaver || true
 
 mntroot rw
 rm /etc/upstart/onlinescreensaver.conf
