@@ -53,9 +53,10 @@ assert_contains "image written while active" "PNGDATA-FOR-TEST" "$(cat "${SB}/sc
 stub_count "no eips refresh while active" "eips -f -g" 0
 drop_sandbox
 
-# C: download failure keeps old image and logs the exit code
+# C: download failure keeps old image and resets refresh_rate for quick retry
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '23166\n' > "${SB}/refresh_rate"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_EXIT=4
@@ -65,17 +66,19 @@ run_update > /dev/null 2>&1
 assert_contains "old image kept on curl failure" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
 if [ -f "${SB}/tmp.png" ]; then fail "incomplete temp file cleaned up"; else pass; fi
 assert_contains "curl exit code logged" "curl failed with exit code 4" "$(cat "${SB}/test.log")"
+assert_eq "refresh_rate reset on download failure" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
 drop_sandbox
 
-# D: empty API response - download attempted with empty url, old image kept
+# D: empty API response fails the update without attempting a download
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '23166\n' > "${SB}/refresh_rate"
 export STUB_CURL_BODY=""
 
-run_update > /dev/null 2>&1
-
+if run_update > /dev/null 2>&1; then fail "empty api response fails the update"; else pass; fi
 assert_contains "old image kept on empty api response" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
-stub_count "download attempted with empty url" "curl -fsS" 1
+stub_count "no download attempted with empty url" "curl -fsS" 0
+assert_eq "refresh_rate reset on empty api response" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
 drop_sandbox
 
 # E: missing config.sh warns but the update still runs

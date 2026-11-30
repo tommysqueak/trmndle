@@ -30,6 +30,14 @@ else
   exit 1
 fi
 
+# load trmnl utils
+if [ -e "trmnl.sh" ]; then
+  . ./trmnl.sh
+else
+  echo "Could not find trmnl.sh in $(pwd)" >&2
+  exit 1
+fi
+
 ##############################################################################
 
 ##############################################################################
@@ -61,17 +69,13 @@ do_update_cycle() {
   if [ 0 -eq "${wifi_status}" ]; then
     logger "WiFi is off, turning it on now"
     lipc-set-prop com.lab126.cmd wirelessEnable 1
-
-    # Give WiFi more time to initialize after turning on
-    logger "Waiting 10 seconds for WiFi to initialize..."
-    sleep 10
   else
     logger "WiFi was already enabled"
   fi
 
   # Check WiFi connection status
   local wifi_connection
-  wifi_connection="$(lipc-get-prop com.lab126.wifid cmState)"
+  wifi_connection="$(wait_for_wifi_connection 30)"
   logger "WiFi state after groggy toggle: ${wifi_connection}"
 
   # Check if userstore is available before attempting update
@@ -107,6 +111,7 @@ do_update_cycle() {
 
   # Timeout reached - kill the update process
   logger "Update timed out after ${timeout} seconds, killing process ${update_pid}"
+  reset_refresh_rate
   kill "${update_pid}" 2> /dev/null
   sleep 2
   kill -9 "${update_pid}" 2> /dev/null # Force kill if still running

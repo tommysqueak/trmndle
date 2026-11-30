@@ -1,6 +1,10 @@
 #!/bin/sh
 # TRMNL API helpers: fetch the screensaver image url and device info.
 
+reset_refresh_rate() {
+  echo 300 > refresh_rate
+}
+
 get_trmnl_image() {
   if [ -z "${TRMNL_API_KEY}" ]; then
     logger "No TRMNL_BASE_URL provided. Add to config.sh."
@@ -24,7 +28,7 @@ get_trmnl_image() {
 
   local trmnl_response
   trmnl_response="$(
-    curl -sL \
+    curl -sL -m 20 \
       -H "access-token: ${TRMNL_API_KEY}" \
       -H "percent-charged: ${battery_percent}" \
       -H "png-width: ${png_width}" \
@@ -37,7 +41,7 @@ get_trmnl_image() {
 
   if [ -z "${trmnl_response}" ]; then
     logger "Error: No JSON response."
-    # TODO: serve a default broken image?
+    reset_refresh_rate
   else
     # Show part of the JSON in debug (trim if it's too long)
     local short_json

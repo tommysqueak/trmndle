@@ -41,6 +41,12 @@ logger "WiFi connection state: ${wifi_connection}"
 # TRMNL roundtrip: call Trmnl -> get image url -> continue as usual with that image url
 image_url="$(get_trmnl_image)"
 
+if [ -z "${image_url}" ]; then
+  logger "No image url returned from TRMNL"
+  reset_refresh_rate
+  exit 1
+fi
+
 # Capture curl output and exit code for detailed logging
 curl_output="$(curl -fsS -m 20 -o "${TMPFILE}" "${image_url}" 2>&1)"
 curl_exit_code=$?
@@ -81,5 +87,6 @@ else
     logger "Removed incomplete temporary file ${TMPFILE}"
   fi
 
+  reset_refresh_rate
   exit 1
 fi

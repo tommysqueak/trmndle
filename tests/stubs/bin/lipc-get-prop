@@ -4,6 +4,10 @@ echo "lipc-get-prop $*" >> "$STUB_LOG"
 : "${STUB_LIPC:=/dev/null}"
 file="$STUB_LIPC/$1__$2"
 if [ -f "$file" ]; then
+    if [ -x "$file" ]; then
+        "$file" "$1" "$2"
+        exit $?
+    fi
     cat "$file"
     exit 0
 fi

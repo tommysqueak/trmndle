@@ -101,6 +101,23 @@ current_time() {
 }
 
 ##############################################################################
+# Waits until wifid reports a CONNECTED connection manager state
+# arguments: $1 - maximum seconds to wait
+
+wait_for_wifi_connection() {
+  local timeout="$1"
+  local waited=0
+  local state
+  state="$(lipc-get-prop com.lab126.wifid cmState 2> /dev/null)"
+  while [ "${state}" != "CONNECTED" ] && [ "${waited}" -lt "${timeout}" ]; do
+    sleep 5
+    waited=$((waited + 5))
+    state="$(lipc-get-prop com.lab126.wifid cmState 2> /dev/null)"
+  done
+  echo "${state}"
+}
+
+##############################################################################
 # Sets RTC wakeup using relative time
 # arguments: $1 - time in seconds from now
 

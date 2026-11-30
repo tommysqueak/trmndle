@@ -50,5 +50,21 @@ EOF
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "persists clamped below-floor refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
 
+# a failed fetch must reset refresh_rate so the scheduler retries soon
+printf '23166\n' > "${SB}/refresh_rate"
+export STUB_CURL_API_BODY=""
+export STUB_CURL_API_BODY_FILE=""
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "empty api response yields no image url" "" "${out}"
+assert_eq "empty api response resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+
+printf '23166\n' > "${SB}/refresh_rate"
+export STUB_CURL_API_EXIT=7
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "failed api call yields no image url" "" "${out}"
+assert_eq "failed api call resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+
 drop_sandbox
 summary
