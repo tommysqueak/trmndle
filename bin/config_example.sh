@@ -7,17 +7,16 @@
 #############################################################################
 
 # folder that holds the screensavers
-SCREENSAVERFOLDER=/mnt/us/linkss/screensavers
+SCREENSAVERFOLDER=/mnt/us/screensavers
 
 # In which file to store the downloaded image. Make sure this is a valid
 # screensaver file. E.g. check the current screensaver folder to see what
 # the first filename is, then just use this. THIS FILE WILL BE OVERWRITTEN!
-SCREENSAVERFILE=$SCREENSAVERFOLDER/bg_ss00.png
+SCREENSAVERFILE=$SCREENSAVERFOLDER/trmnl.png
 
-# For scriptlet installs on newer Kindles (no linkss) point these at your
-# scriptlet screensaver hack folder instead, e.g:
-#SCREENSAVERFOLDER=/mnt/us/screensavers
-#SCREENSAVERFILE=$SCREENSAVERFOLDER/trmnl.png
+# For the linkss screensaver hack set the linkss folder instead:
+#SCREENSAVERFOLDER=/mnt/us/linkss/screensavers
+#SCREENSAVERFILE=$SCREENSAVERFOLDER/bg_ss00.png
 
 # Whether to create log output (1) or not (0).
 LOGGING=0
