@@ -54,7 +54,7 @@ Do this first.
 2. Run `sh update.sh` - this should run a single fetch from TRMNL
 3. Did it download and add the TRMNL image to `/mnt/us/linkss/screensavers`?
 4. Check the logs `tail -f /tmp/onlinescreensaver_new.log` and `tail -f /mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log`
-5. Run `sh debug.sh` - this runs checks and will show any problems with setup
+5. Run `sh troubleshoot.sh` - this runs checks and will show any problems with setup
 
 ### Check scheduling
 
@@ -64,7 +64,7 @@ If the image is downloading but your not seeing it happen regularly on a schedul
 2. Once it restarts, SSH on to your kindle
 4. Press the power button - this should trigger an update and logs
 4. Check the logs `tail -f /tmp/onlinescreensaver_new.log` and `tail -f /mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log`
-5. Run `sh debug.sh` - this runs checks and will show any problems with setup
+5. Run `sh troubleshoot.sh` - this runs checks and will show any problems with setup
 
 ### Classic restart fix
 

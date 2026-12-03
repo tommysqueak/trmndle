@@ -4,7 +4,7 @@
 #
 # Read-only diagnostics for the onlinescreensaver extension.
 #
-# Usage: debug.sh [device|refresh|network|trmnl|files|logs|all]
+# Usage: troubleshoot.sh [device|refresh|network|trmnl|files|logs|all]
 #
 ##############################################################################
 
