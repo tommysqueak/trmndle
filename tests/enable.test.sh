@@ -64,7 +64,10 @@ INITCTL_STATE="stop/waiting"
 export INITCTL_STATE
 START_COUNT_FILE="${SB}/start.calls"
 
-run_out="$(cd "${SB}" && sh enable.sh 2>&1; printf 'rc=%s' "$?")"
+run_out="$(
+  cd "${SB}" && sh enable.sh 2>&1
+  printf 'rc=%s' "$?"
+)"
 rc="${run_out##*rc=}"
 assert_eq "exits non-zero when job fails to start" "1" "${rc}"
 assert_contains "logs job start failure" "Could not start onlinescreensaver job - reboot and try again" "$(cat "${ram_log}" 2> /dev/null)"
@@ -73,7 +76,10 @@ drop_sandbox
 
 new_sandbox
 export UPSTART_DIR="${SB}/missing"
-rc="$(cd "${SB}" && sh enable.sh > /dev/null 2>&1; echo "${?}")"
+rc="$(
+  cd "${SB}" && sh enable.sh > /dev/null 2>&1
+  echo "${?}"
+)"
 assert_eq "exits non-zero when upstart folder is missing" "1" "${rc}"
 
 drop_sandbox
