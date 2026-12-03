@@ -56,7 +56,7 @@ Handles all TRMNL interaction. The process is:
 
 Configuration template; this is meant to copied to `config.sh` and edit with users specfific settings. The `config.sh` is never checked in as it contains secrets.
 
-#### debug.sh
+#### troubleshoot.sh
 
 Performs many checks to discover the state of the Kindle setup. Key for troubleshooting problems.
 
