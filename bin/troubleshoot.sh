@@ -4,7 +4,7 @@
 #
 # Read-only diagnostics for the onlinescreensaver extension.
 #
-# Usage: troubleshoot.sh [device|refresh|network|trmnl|files|logs|all]
+# Usage: troubleshoot.sh [device|screensaver|refresh|network|trmnl|files|logs|all]
 #
 ##############################################################################
 
@@ -48,6 +48,31 @@ device_section() {
     fi
   else
     echo "lipc-get-prop not found"
+  fi
+}
+
+screensaver_section() {
+  section "screensaver hack (linkss)"
+  if [ -z "${SCREENSAVERFOLDER}" ]; then
+    echo "SCREENSAVERFOLDER not set (set it in config.sh)"
+    return
+  fi
+  local hack_folder
+  hack_folder="${SCREENSAVERFOLDER%/*}"
+  if [ -d "${hack_folder}" ]; then
+    printf 'linkss folder:     found (%s)\n' "${hack_folder}"
+  else
+    printf 'linkss folder:     MISSING - screensaver hack NOT installed (%s)\n' "${hack_folder}"
+  fi
+  if [ -d "${SCREENSAVERFOLDER}" ]; then
+    echo "screensavers dir:  found"
+  else
+    echo "screensavers dir:  MISSING (created by the hack install)"
+  fi
+  if [ -d /mnt/us/extensions/linkss ]; then
+    echo "KUAL menu:         found"
+  else
+    echo "KUAL menu:         absent (hack settings not available in KUAL)"
   fi
 }
 
@@ -206,6 +231,7 @@ logs_section() {
 main() {
   case "${1:-all}" in
     device) device_section ;;
+    screensaver) screensaver_section ;;
     scheduler) scheduler_section ;;
     refresh) refresh_section ;;
     network) network_section ;;
@@ -214,6 +240,7 @@ main() {
     logs) logs_section ;;
     all)
       device_section
+      screensaver_section
       scheduler_section
       refresh_section
       network_section
