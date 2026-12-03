@@ -13,19 +13,25 @@
 
 ## Installation
 
-### Prerequisites
+Two installation options. Newer jailbreaks (WinterBreak, Véra) run shell scripts directly from the documents folder and KUAL no longer works on them - use the scriptlet install there. See [research/PER-11-scriptlets.md](research/PER-11-scriptlets.md) for the background.
+
+### Option 1 - KUAL
+
+For older jailbreaks where apps are launched via KUAL.
+
+Prerequisites:
 
 - **KUAL v2 or later** installed
-- **linkss installed** ("screensavers hack") 
+- **linkss installed** ("screensavers hack")
 - **SSH access** (optional) for configuration and testing (USBNet recommended)
 
-### Install
+Install:
 
 1. Download the latest release and unzip
 
 2. Make a copy of `config_example.sh` to `config.sh` and edit it with your settings:
-   - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
-   - `TRMNL_API_KEY` - Your TRMNL access token
+  - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
+  - `TRMNL_API_KEY` - Your TRMNL access token
 
 3. Copy the folder to your kindle at /mnt/us/extensions/onlinescreensaver, use either:
   a) USB - Connect a USC cable to Kindle and your computuer and copy the files to the folder
@@ -39,6 +45,40 @@
 4. Enable the scheduled updating, use either:
   a) via KUAL - Open KUAL on the kindle navigate to Online-Screensaver and click 'Enable auto-download'
   b) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
+
+### Option 2 - Scriptlets
+
+For newer jailbreaks where the Kindle Modding 'Universal Hotfix' makes any `.sh` file in the kindle's `documents` folder appear as a book in the library - tapping it runs it as root and prints its output on screen. KUAL, MRPI and linkss are not needed.
+
+Prerequisites:
+
+- Modern jailbreak with the Universal Hotfix installed (scriptlet support)
+- A scriptlet screensaver hack to display the images, e.g. [kindle-custom-screensaver](https://github.com/chengandre/kindle-custom-screensaver)
+- **SSH access** (optional) for configuration and testing (USBNet recommended)
+
+Install:
+
+1. Download the latest release and unzip
+
+2. Make a copy of `config_example.sh` to `config.sh` and edit it with your settings:
+  - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
+  - `TRMNL_API_KEY` - Your TRMNL access token
+  - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - point these at your scriptlet screensaver hack, e.g. `/mnt/us/screensavers` and `/mnt/us/screensavers/trmnl.png`
+
+3. Copy the folder to your kindle at /mnt/us/extensions/onlinescreensaver (same as option 1)
+
+4. Copy the scriptlets to the documents folder:
+  a) USB - copy the scripts from the release's `documents/` folder into the kindle's `documents` folder
+  b) SSH - 
+   ```bash
+   scp documents/*.sh root@kindle:/mnt/us/documents/
+   ```
+
+5. On the kindle, open the library and tap 'Online Screensaver: Enable auto-download'
+
+### Without KUAL, where are the menus?
+
+KUAL's menu showed conditional items (e.g. 'Enable auto-download' only when auto-download was off). Scriptlets have no conditions: the four 'Online Screensaver' items - Enable auto-download, Disable auto-download, Update now, Uninstall - always appear in the library, whatever the state. Tapping one runs it as root and prints the outcome on screen (via FBink). Enable, disable and update are safe to run repeatedly, so it does not matter if you tap the one that is already in force.
 
 ## Troublshooting
 
@@ -75,7 +115,7 @@ To rule out anything else, restart the Kindle by holding down the power button f
 
 1. Waits for the Kindle to go to sleep
 2. Fetches the image and schedule from TRMNL
-3. Kindle goes to sleep and shows the custom screensaver (via (ScreenSavers Hack)[https://www.mobileread.com/forums/showthread.php?t=195474])
+3. Kindle goes to sleep and shows the custom screensaver (via (ScreenSavers Hack)[https://www.mobileread.com/forums/showthread.php?t=195474], or a scriptlet screensaver hack on newer kindles)
 4. Wakes at the next interval provided by TRMNL
 5. ... and repeat
 
