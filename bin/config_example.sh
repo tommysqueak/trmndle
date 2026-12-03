@@ -14,6 +14,11 @@ SCREENSAVERFOLDER=/mnt/us/linkss/screensavers
 # the first filename is, then just use this. THIS FILE WILL BE OVERWRITTEN!
 SCREENSAVERFILE=$SCREENSAVERFOLDER/bg_ss00.png
 
+# For scriptlet installs on newer Kindles (no linkss) point these at your
+# scriptlet screensaver hack folder instead, e.g:
+#SCREENSAVERFOLDER=/mnt/us/screensavers
+#SCREENSAVERFILE=$SCREENSAVERFOLDER/trmnl.png
+
 # Whether to create log output (1) or not (0).
 LOGGING=0
 
