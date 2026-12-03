@@ -22,7 +22,7 @@ fi
 
 if [ ! -d "${UPSTART_DIR}" ]; then
   logger "Upstart folder not found, device too old"
-  exit
+  exit 1
 fi
 
 logger "Enabling online screensaver auto-update"
@@ -48,4 +48,5 @@ if initctl status onlinescreensaver 2> /dev/null | grep -q running; then
   logger "onlinescreensaver job started"
 else
   logger "Could not start onlinescreensaver job - reboot and try again"
+  exit 1
 fi
