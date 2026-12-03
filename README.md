@@ -109,3 +109,7 @@ tests/run.sh                           # run test suite
 ## Disclaimer
 
 As with all jailbreaks and extension use this at your own risk.
+
+## Trademarks
+
+Kindle is a trademark of Amazon.com, Inc. or its affiliates. TRMNL is a trademark of TRMNL Holdings LLC. This project is not affiliated with, endorsed by, or sponsored by either company.
