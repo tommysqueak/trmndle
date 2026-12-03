@@ -1,80 +1,73 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-This is a Kindle screensaver extension that automatically fetches screensaver images from a URL at scheduled intervals. It's optimized for Kindle Paperwhite 2 with power management and stability fixes, though it attempts to auto-detect features for other Kindle devices.
+This is meant to be installed on run on a Kindle 5th Generations and greater.
 
-The project is a shell script-based system that integrates with Amazon's Kindle framework (KUAL) to provide:
-- **Event-driven** scheduled screensaver updates using RTC wakeups
-- Battery-efficient power management with coordinated suspend/wake cycles
-- WiFi connection recovery and network diagnostics
-- Configurable update intervals and time-based schedules
+On a schedule it fetches an image from a TRMNL service and places it in the Screen Saver hack folder (/mnt/us/linkss/screensavers). Then when the Kindle sleeps it show that custom image as it's screensaver.
 
-## Architecture
 
-### Core Components
+## Structure
 
-**`bin/scheduler.sh`** - Event-driven daemon using `lipc-wait-event`, managing:
-- Power state event listening (`goingToScreenSaver`, `wakeupFromSuspend`, `readyToSuspend`)
-- RTC alarm scheduling using device-specific real-time clocks  
-- **Dynamic schedule calculation** from current time and config (no pre-computed schedules)
-- Automatic wakeup timer setting to prevent indefinite sleep
-
-**`bin/update.sh`** - Single update execution script that:
-- Manages WiFi connection state and recovery
-- Downloads screensaver images with battery/charging status parameters
-- Handles network timeouts and connection failures
-- Updates the actual screensaver file and refreshes the display
-- Runs with 5-minute timeout protection
-
-**`bin/utils.sh`** - Shared utility functions providing:
-- Power management coordination (begin_power_hold, end_power_hold)
-- RTC wakeup alarm management with device auto-detection
-- WiFi state monitoring and recovery mechanisms
-- Battery-efficient suspend/wake logic with fallback modes
-
-**`bin/config_example.sh`** - Configuration template; users copy it to `bin/config.sh` (git-ignored, survives deploys) containing:
-- TRMNL API endpoint, key, and screensaver file paths
-- Power management settings
-- Network and logging configuration
-
-### Event-Driven Architecture (Latest)
-
-The scheduler now operates purely on power state events instead of polling:
-
-1. **`goingToScreenSaver`** - Device entering screensaver mode
-   - Triggers immediate update cycle
-   - No waiting or delays
-
-2. **`wakeupFromSuspend`** - Device waking from RTC alarm
-   - Waits 10 seconds for WiFi to stabilize
-   - Performs scheduled update
-
-3. **`readyToSuspend`** - Device about to sleep
-   - Reads the TRMNL `refresh_rate` persisted by the last update (fallback 300s)
-   - Sets RTC wakeup timer using `set_rtc_wakeup_relative`
-   - Critical to prevent device sleeping indefinitely
-
-### Key Technical Details
-
-- **Power States**: Coordinates with powerd framework states (Ready, Screen Saver, Active)
-- **WiFi Recovery**: Multi-stage recovery from "NA" connection states including service restarts
-- **Timeout Protection**: All update operations run with 20-second timeout and proper process cleanup
-
-## Common Development Tasks
-
-### Testing the Extension
-```bash
-# Manual test run (connect via SSH first)
-/mnt/us/extensions/onlinescreensaver/bin/scheduler.sh &
-
-# Single update test
-/mnt/us/extensions/onlinescreensaver/bin/update.sh
+```
+├── KUAL # config and menu
+├── bin  # core functionality - shell scripts
+└── test # test files that test the core shell scripts
 ```
 
-### Formatting and linting
+### Scripts
+
+All shell scripts on the Kindle. They can't be run where you are running. If you need them to be run on the Kindle ask your Human.
+
+### enable.sh / disable.sh and onlinescreensaver.conf
+
+These all work together to ensure that scheduler.sh runs when the Kindle starts and so is always lisening to wakeup events.
+
+- `enable.sh` Copies `onlinescreensaver.conf` to upstart service for enabling the service
+- `enable.sh` Copies `onlinescreensaver.conf` the upstart service configuration, when to run
+- `disable.sh` Removes `onlinescreensaver.conf` from upstart and so disables the service
+
+Critical for making sure that when the Kindle restarts scheduling is in place.
+
+#### scheduler.sh
+
+Listens to Kindle wake events so it can update the screensaver image.
+
+- `goingToScreenSaver` - Kindle entering screensaver mode. Prepares Wifi and then runs runs `update.sh`.
+- `wakeupFromSuspend` - Kindle waking from RTC alarm. Prepares Wifi and then runs runs `update.sh`.
+- `readyToSuspend` - Kindle about to sleep. Schedules the next wake-up, based on the refresh_rate from the TRMNL response. Prevents the Kindle from sleepiing indefinitely.
+
+#### update.sh
+
+Calls `trmnl.sh` to get the next image and copies the downloaded image to the linkss screensaver folder.
+
+This can be run manually via SSH to check downloading.
+
+#### trmnl.sh
+
+Handles all TRMNL interaction. The process is:
+
+1. HTTP request to send device information to TRMNL
+2. TRMNL responds with metadata including url to the next image
+3. Downloads the next image
+4. Extracts refresh_rate from metadata to scheduled next update
+
+
+#### config_example.sh
+
+Configuration template; this is meant to copied to `config.sh` and edit with users specfific settings. The `config.sh` is never checked in as it contains secrets.
+
+#### debug.sh
+
+Performs many checks to discover the state of the Kindle setup. Key for troubleshooting problems.
+
+
+## Tests
+
+- These can be run by you, kindle specific touchpoints are stubbed out
+- For changing behaviour write new tests
+- Your work is not done unless you've verified by running the tests
+
+## Formatting and linting
 
 Tools defined in `.mise.toml` and style rules in `.editorconfig`.
 
@@ -86,65 +79,17 @@ mise exec -- shfmt -w bin/*.sh tests/*.sh           # format
 mise exec -- shellcheck -s sh bin/*.sh tests/*.sh   # lint
 ```
 
-### Configuration Changes
-Edit `bin/config.sh` (created with `cp config_example.sh config.sh`) for:
-- Update frequency comes from the TRMNL API's `refresh_rate`; no schedule config
+## Useful Kindle behaviour
 
-### Installation/Management via KUAL
-The `menu.json` defines KUAL menu items:
-- Update now (runs update.sh)
-- Enable/disable auto-download (manages /etc/upstart/onlinescreensaver.conf)
-- Uninstall
-
-### Logging and Debugging
-Logs are written to `/mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log` when `LOGGING=1` in config.sh. Key log patterns:
-- RTC alarm setting/clearing operations
-- WiFi state transitions and recovery attempts
-- Power state coordination with powerd
-- Network connectivity failures and retry logic
-- Event-driven scheduler state changes
-
-## Device Compatibility Notes
-
-- **All Kindles**: Use event-driven lipc-wait-event based suspension
-- **Screen resolution**: Must match device exactly (configurable via SCREENSAVERFILE path)
-
-## Recent Changes
-
-### TRMNL Refresh-Rate Scheduling (Latest)
-- **MAJOR**: Removed `DEFAULTINTERVAL`/`SCHEDULE` config and `get_seconds_until_next_update()`/`checkschedule.sh`
-- `get_trmnl_image()` persists the clamped TRMNL `refresh_rate` to `refresh_rate` beside the scripts
-- `get_next_update_seconds()` reads it when setting the RTC alarm; missing/invalid falls back to 300s
-
-### USB-Safe Logging System (Latest)
-- **MAJOR**: Hybrid logging prevents FAT corruption during USB mass storage mode
+### USB-Safe Logging System
+- Hybrid logging prevents FAT corruption during USB mass storage mode
 - Uses `lipc-get-prop com.lab126.volumd userstoreIsAvailable` to detect USB mounting state
 - Logs write to RAM (`/tmp/onlinescreensaver_new.log`) and flush to FAT only when safe
-- Updates are completely skipped when USB mass storage is active
 - **Critical fix** for filesystem corruption that could brick Kindle devices
 
-### Power State Machine Research (Latest Debug Console Analysis)
+### Power state device research
 **Complete Event Sequence Discovered:**
 - `goingToScreenSaver` → 60s screensaver timeout → `readyToSuspend` countdown
 - **ReadyToSuspend Pattern**: `10 → 8 → 7 → 6 → 2 → 1` (semi-random, ~5s intervals, ~35-40s total)
 - `suspending "mem"` → CPU sleep (only seen after wakeup, no action possible)
 - **Wake Sequence**: `wakeupFromSuspend` → `resuming` → `t1TimerReset` → `outOfScreenSaver` → `exitingScreenSaver` (all within 1 second)
-
-**Power Optimization Opportunities:**
-- RTC alarm could be set on first `readyToSuspend 10` instead of last event
-- `resuming` event may be triggered by script WiFi activation (needs investigation)
-- ~40-second suspend preparation window available for cleanup operations
-- `wakeupFromSuspend` number indicates actual sleep duration in seconds
-
-### Critical Functions
-- `set_rtc_wakeup_relative(seconds)` - Sets RTC alarm for relative time from now
-- `get_next_update_seconds()` - Reads persisted TRMNL refresh_rate, validates, falls back to 300s
-- `do_update_cycle()` - Runs update.sh with 20-second timeout protection
-- `is_userstore_available()` - **NEW**: Detects if FAT partition is safe to write (USB state)
-- `flush_temp_logs()` - **NEW**: Safely moves RAM logs to FAT when USB disconnected
-
-## Important Instructions
-Do what has been asked; nothing more, nothing less.
-NEVER create files unless they're absolutely necessary for achieving your goal.
-ALWAYS prefer editing an existing file to creating a new one.
-NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
