@@ -22,31 +22,27 @@
 
 ### Install
 
-1. Download the latest release and unzip
+1. Download `trmndle.zip` from the [latest release](https://github.com/tommysqueak/trmndle/releases/latest) and unzip it - you get a `trmndle` folder
 
-2. Make a copy of `config_example.sh` to `config.sh` and edit it with your settings:
+2. Make a copy of `trmndle/bin/config_example.sh` to `trmndle/bin/config.sh` and edit it with your settings:
   - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
   - `TRMNL_API_KEY` - Your TRMNL access token
   - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - the default is `/mnt/us/screensavers`; linkss users switch to the linkss paths documented in `config_example.sh`
 
-3. Copy the folder to your kindle at /mnt/us/extensions/trmndle, use either:
-  a) USB - Connect a USB cable to Kindle and your computer and copy the files to the folder
+3. Copy the `trmndle` folder to your kindle at /mnt/us/extensions/trmndle, use either:
+  a) USB - Connect a USB cable to Kindle and your computer and copy the folder to /mnt/us/extensions
   b) SSH - 
    ```bash
-   scp bin/* root@kindle:/mnt/us/extensions/trmndle/bin/
+   ssh root@kindle mkdir -p /mnt/us/extensions/trmndle
+   scp -r trmndle/* root@kindle:/mnt/us/extensions/trmndle/
    ```
    Replace `root@kindle` with your device's host or IP.
 
-4. Copy the launcher files, whichever applies:
-  i) KUAL - copy the menu files:
+4. Copy the launcher files (not needed if it's a KUAL installation) - copy the scripts from the `trmndle/documents/` folder into the kindle's `documents` folder:
+  a) USB - Connect a USB cable and copy them across
+  b) SSH - 
    ```bash
-   scp menu.json config.xml root@kindle:/mnt/us/extensions/trmndle/
-   ```
-  ii) Scriptlets - copy the documents files:
-   a) USB - copy the scripts from the release's `documents/` folder into the kindle's `documents` folder
-   b) SSH - 
-   ```bash
-   scp documents/*.sh root@kindle:/mnt/us/documents/
+   scp trmndle/documents/*.sh root@kindle:/mnt/us/documents/
    ```
 
 5. Enable the scheduled updating, use either:
@@ -130,10 +126,10 @@ To rule out anything else, restart the Kindle by holding down the power button f
 Tools for development are defined in `.mise.toml`, run `mise install` to install.
 
 ```bash
-shfmt -d bin/*.sh tests/*.sh           # check formatting
-shfmt -w bin/*.sh tests/*.sh           # format
-shellcheck -s sh bin/*.sh tests/*.sh   # lint
-tests/run.sh                           # run test suite
+shfmt -d bin/*.sh tests/*.sh release.sh          # check formatting
+shfmt -w bin/*.sh tests/*.sh release.sh          # format
+shellcheck -s sh bin/*.sh tests/*.sh release.sh  # lint
+tests/run.sh                                     # run test suite
 ```
 
 ### Code style

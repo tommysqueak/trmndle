@@ -74,9 +74,9 @@ Tools defined in `.mise.toml` and style rules in `.editorconfig`.
 Scripts must stay POSIX `/bin/sh` (Kindle BusyBox) — no bashisms.
 
 ```bash
-mise exec -- shfmt -d bin/*.sh tests/*.sh           # check formatting
-mise exec -- shfmt -w bin/*.sh tests/*.sh           # format
-mise exec -- shellcheck -s sh bin/*.sh tests/*.sh   # lint
+mise exec -- shfmt -d bin/*.sh tests/*.sh release.sh          # check formatting
+mise exec -- shfmt -w bin/*.sh tests/*.sh release.sh          # format
+mise exec -- shellcheck -s sh bin/*.sh tests/*.sh release.sh  # lint
 ```
 
 ## Useful Kindle behaviour

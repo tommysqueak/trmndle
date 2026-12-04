@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Check formatting
+        run: shfmt -d bin/*.sh tests/*.sh release.sh
+      - name: Test
+        run: tests/run.sh
+      - name: Package
+        run: |
+          sh release.sh
+          unzip -t trmndle.zip
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        run: sh release.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' config.xml)"
+          gh release view latest > /dev/null 2>&1 ||
+            gh release create latest --target "${GITHUB_SHA}" --notes "Latest build from main."
+          gh release edit latest --title "trmndle v${version}" --notes "Latest build from main."
+          gh release upload latest --clobber trmndle.zip
