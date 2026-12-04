@@ -18,13 +18,13 @@ On a schedule it fetches an image from a TRMNL service and places it in the Scre
 
 All shell scripts on the Kindle. They can't be run where you are running. If you need them to be run on the Kindle ask your Human.
 
-### enable.sh / disable.sh and onlinescreensaver.conf
+### enable.sh / disable.sh and trmndle.conf
 
 These all work together to ensure that scheduler.sh runs when the Kindle starts and so is always lisening to wakeup events.
 
-- `enable.sh` Copies `onlinescreensaver.conf` to upstart service for enabling the service
-- `enable.sh` Copies `onlinescreensaver.conf` the upstart service configuration, when to run
-- `disable.sh` Removes `onlinescreensaver.conf` from upstart and so disables the service
+- `enable.sh` Copies `trmndle.conf` to upstart service for enabling the service
+- `enable.sh` Copies `trmndle.conf` the upstart service configuration, when to run
+- `disable.sh` Removes `trmndle.conf` from upstart and so disables the service
 
 Critical for making sure that when the Kindle restarts scheduling is in place.
 
@@ -84,7 +84,7 @@ mise exec -- shellcheck -s sh bin/*.sh tests/*.sh   # lint
 ### USB-Safe Logging System
 - Hybrid logging prevents FAT corruption during USB mass storage mode
 - Uses `lipc-get-prop com.lab126.volumd userstoreIsAvailable` to detect USB mounting state
-- Logs write to RAM (`/tmp/onlinescreensaver_new.log`) and flush to FAT only when safe
+- Logs write to RAM (`/tmp/trmndle_new.log`) and flush to FAT only when safe
 - **Critical fix** for filesystem corruption that could brick Kindle devices
 
 ### Power state device research

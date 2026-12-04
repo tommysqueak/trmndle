@@ -1,5 +1,5 @@
 #############################################################################
-### ONLINE-SCREENSAVER CONFIGURATION SETTINGS
+### TRMNDLE CONFIGURATION SETTINGS
 ###
 ### Copy this file to config.sh (same folder) and edit your settings:
 ###   cp config_example.sh config.sh
@@ -24,10 +24,10 @@ LOGGING=0
 # Where to log to - either /dev/stderr for console output, or an absolute
 # file path (beware that this may grow large over time!)
 #LOGFILE=/dev/stderr
-LOGFILE=/mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log
+LOGFILE=/mnt/us/extensions/trmndle/log/trmndle.log
 
 # the temporary file to download the screensaver image to
-TMPFILE=/tmp/tmp.onlinescreensaver.png
+TMPFILE=/tmp/tmp.trmndle.png
 
 # TRMNL API - update frequency comes from the API's refresh_rate
 TRMNL_BASE_URL=

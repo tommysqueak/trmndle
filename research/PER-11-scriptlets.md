@@ -34,11 +34,11 @@ The scriptlet mechanism is orthogonal to which exploit opened the device: what m
 
 ## What the repo does today
 
-The install is a KUAL extension: repo root `config.xml` + `menu.json` copied to `/mnt/us/extensions/onlinescreensaver/`. `menu.json` defines the on-device UI — items *Uninstall*, *Update now*, *Enable auto-download*, *Disable auto-download*, with `"if"` conditions on `/etc/upstart/onlinescreensaver.conf` hiding the inapplicable one. The scripts themselves (`bin/*.sh`) never touch KUAL: enable/disable manage the upstart job (current mechanism on every supported device, see `research/PER-12-service-manager.md`), update fetches via curl and drops the image into `SCREENSAVERFOLDER` (linkss by default), scheduling rides lipc wake events. Nothing in `bin/` requires KUAL to function — KUAL only provides the menu.
+The install is a KUAL extension: repo root `config.xml` + `menu.json` copied to `/mnt/us/extensions/trmndle/`. `menu.json` defines the on-device UI — items *Uninstall*, *Update now*, *Enable auto-download*, *Disable auto-download*, with `"if"` conditions on `/etc/upstart/trmndle.conf` hiding the inapplicable one. The scripts themselves (`bin/*.sh`) never touch KUAL: enable/disable manage the upstart job (current mechanism on every supported device, see `research/PER-12-service-manager.md`), update fetches via curl and drops the image into `SCREENSAVERFOLDER` (linkss by default), scheduling rides lipc wake events. Nothing in `bin/` requires KUAL to function — KUAL only provides the menu.
 
 ## Design: two installation options
 
-Payload stays identical in both: `/mnt/us/extensions/onlinescreensaver/` (plain userstore files; nothing requires KUAL or MRPI to write there).
+Payload stays identical in both: `/mnt/us/extensions/trmndle/` (plain userstore files; nothing requires KUAL or MRPI to write there).
 
 1. **KUAL (legacy devices).** As today: extension with `config.xml`/`menu.json`; items shown in the KUAL menu, conditionally.
 2. **Scriptlets (modern jailbreaks).** Same payload, plus small launcher scripts copied to `/mnt/us/documents/`. Each carries `# Name:`/`# Author:` headers so it appears in the library as a book; tapping runs it as root with output shown on screen. Since linkss is a legacy-era hack, `config.sh` defaults `SCREENSAVERFOLDER`/`SCREENSAVERFILE` to the scriptlet-era screensaver hack (`/mnt/us/screensavers/` for kindle-custom-screensaver); linkss is the documented exception. Scheduling (upstart job, RTC wakeups) is unchanged.

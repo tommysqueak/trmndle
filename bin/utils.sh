@@ -23,7 +23,7 @@ is_userstore_available() {
 # Optional force parameter bypasses size check
 
 flush_temp_logs() {
-  local temp_log="/tmp/onlinescreensaver_new.log"
+  local temp_log="/tmp/trmndle_new.log"
   local force_flush="$1"
 
   # Skip if logging disabled or no LOGFILE set
@@ -66,7 +66,7 @@ flush_temp_logs() {
 
 logger() {
   local msg="$1"
-  local temp_log="/tmp/onlinescreensaver_new.log"
+  local temp_log="/tmp/trmndle_new.log"
 
   # do nothing if logging is not enabled
   if [ "1" != "${LOGGING}" ]; then

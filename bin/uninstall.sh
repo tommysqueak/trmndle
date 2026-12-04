@@ -1,6 +1,6 @@
 #!/bin/sh
 
-folder="${EXTENSIONS_DIR:-/mnt/us/extensions/onlinescreensaver}/"
+folder="${EXTENSIONS_DIR:-/mnt/us/extensions/trmndle}/"
 if [ -d "${folder}" ]; then
   echo "Removing screensaver folder ${folder}"
   rm -rf "${folder}"
@@ -9,7 +9,7 @@ else
 fi
 
 documents="${DOCUMENTS_DIR:-/mnt/us/documents}"
-for scriptlet in "${documents}"/online-screensaver-*.sh; do
+for scriptlet in "${documents}"/trmndle-*.sh; do
   [ -e "${scriptlet}" ] || continue
   echo "Removing scriptlet ${scriptlet}"
   rm -f "${scriptlet}"
