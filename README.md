@@ -13,32 +13,52 @@
 
 ## Installation
 
+The launcher files differ by jailbreak: older jailbreaks launch the extension via KUAL, newer ones (WinterBreak and later) run scriptlets from the documents folder and KUAL does not work there. Copy whichever set applies. See [research/PER-11-scriptlets.md](research/PER-11-scriptlets.md) for the background.
+
 ### Prerequisites
 
-- **KUAL v2 or later** installed
-- **linkss installed** ("screensavers hack") 
+- A jailbroken kindle, plus one of:
+  - **KUAL v2 or later** plus **linkss** ('screensavers hack') - older jailbreaks
+  - A modern jailbreak with the Kindle Modding 'Universal Hotfix' (scriptlet support) plus a scriptlet screensaver hack, e.g. [kindle-custom-screensaver](https://github.com/chengandre/kindle-custom-screensaver)
 - **SSH access** (optional) for configuration and testing (USBNet recommended)
 
-### Install
+Install:
 
 1. Download the latest release and unzip
 
 2. Make a copy of `config_example.sh` to `config.sh` and edit it with your settings:
-   - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
-   - `TRMNL_API_KEY` - Your TRMNL access token
+  - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
+  - `TRMNL_API_KEY` - Your TRMNL access token
+  - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - default to the scriptlet screensaver folder `/mnt/us/screensavers`; linkss users switch to the linkss paths documented in `config_example.sh`
 
 3. Copy the folder to your kindle at /mnt/us/extensions/onlinescreensaver, use either:
-  a) USB - Connect a USC cable to Kindle and your computuer and copy the files to the folder
+  a) USB - Connect a USB cable to Kindle and your computer and copy the files to the folder
   b) SSH - 
    ```bash
    scp bin/* root@kindle:/mnt/us/extensions/onlinescreensaver/bin/
-   scp menu.json config.xml root@kindle:/mnt/us/extensions/onlinescreensaver/
    ```
    Replace `root@kindle` with your device's host or IP.
 
-4. Enable the scheduled updating, use either:
-  a) via KUAL - Open KUAL on the kindle navigate to Online-Screensaver and click 'Enable auto-download'
-  b) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
+4. Copy the launcher files, whichever applies:
+  i) KUAL - copy the menu files:
+   ```bash
+   scp menu.json config.xml root@kindle:/mnt/us/extensions/onlinescreensaver/
+   ```
+  ii) Scriptlets - copy the documents files:
+   a) USB - copy the scripts from the release's `documents/` folder into the kindle's `documents` folder
+   b) SSH - 
+   ```bash
+   scp documents/*.sh root@kindle:/mnt/us/documents/
+   ```
+
+5. Enable the scheduled updating, use either:
+  i) via KUAL - Open KUAL on the kindle navigate to Online-Screensaver and click 'Enable auto-download'
+  ii) via the library - Tap 'Online Screensaver: Toggle auto-download'
+  iii) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
+
+### Without KUAL, where are the menus?
+
+The scriptlets replace KUAL's menu: there are two 'Online Screensaver' items in the library. 'Online Screensaver: Toggle auto-download' checks the upstart conf and toggles auto-download on or off, 'Online Screensaver: Update now' runs a single fetch. Scriptlets have no conditions like KUAL's conditional menu items, so both always appear, whatever the state. Tapping one runs it as root and prints the outcome on screen (via FBink), and both are safe to run repeatedly. To uninstall, SSH to the kindle and run `sh /mnt/us/extensions/onlinescreensaver/bin/uninstall.sh`.
 
 ## Troublshooting
 
@@ -75,7 +95,7 @@ To rule out anything else, restart the Kindle by holding down the power button f
 
 1. Waits for the Kindle to go to sleep
 2. Fetches the image and schedule from TRMNL
-3. Kindle goes to sleep and shows the custom screensaver (via (ScreenSavers Hack)[https://www.mobileread.com/forums/showthread.php?t=195474])
+3. Kindle goes to sleep and shows the custom screensaver (via (ScreenSavers Hack)[https://www.mobileread.com/forums/showthread.php?t=195474], or a scriptlet screensaver hack on newer kindles)
 4. Wakes at the next interval provided by TRMNL
 5. ... and repeat
 
