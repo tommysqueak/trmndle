@@ -18,9 +18,9 @@ EOF
 }
 
 new_sandbox() {
-  SB="$(mktemp -d "${TMPDIR:-/tmp}/onlinescreensaver-test.XXXXXX")"
+  SB="$(mktemp -d "${TMPDIR:-/tmp}/trmndle-test.XXXXXX")"
   cp "$ROOT"/bin/*.sh "${SB}/"
-  cp "$ROOT"/bin/onlinescreensaver.conf "${SB}/"
+  cp "$ROOT"/bin/trmndle.conf "${SB}/"
   mkdir -p "${SB}/screensavers"
   write_config ""
   STUB_LOG="${SB}/stubs.log"
@@ -35,7 +35,7 @@ new_sandbox() {
   cp -R "$ROOT"/tests/stubs/lipc "${SB}/lipc"
   STUB_LIPC="${SB}/lipc"
   export STUB_LIPC
-  rm -f /tmp/onlinescreensaver_new.log
+  rm -f /tmp/trmndle_new.log
   PATH="${STUBS}:${PATH}"
   export PATH
 }

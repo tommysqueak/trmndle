@@ -2,7 +2,7 @@
 #
 ##############################################################################
 #
-# Read-only diagnostics for the onlinescreensaver extension.
+# Read-only diagnostics for the trmndle extension.
 #
 # Usage: troubleshoot.sh [device|screensaver|refresh|network|trmnl|files|logs|all]
 #
@@ -88,19 +88,19 @@ scheduler_section() {
     fi
   else
     echo "scheduler process: NOT RUNNING - no updates or RTC wakeups until started"
-    echo "  start:           /bin/sh /mnt/us/extensions/onlinescreensaver/bin/scheduler.sh &"
+    echo "  start:           /bin/sh /mnt/us/extensions/trmndle/bin/scheduler.sh &"
   fi
-  if [ -f /etc/upstart/onlinescreensaver.conf ]; then
+  if [ -f /etc/upstart/trmndle.conf ]; then
     echo "upstart conf:      installed"
   else
     echo "upstart conf:      NOT installed (auto-start disabled - run enable.sh)"
   fi
   if have initctl; then
-    printf 'upstart job:       %s\n' "$(initctl status onlinescreensaver 2> /dev/null || echo unknown)"
+    printf 'upstart job:       %s\n' "$(initctl status trmndle 2> /dev/null || echo unknown)"
   fi
-  if [ -f /tmp/onlinescreensaver_new.log ]; then
-    printf 'RAM log:           %s lines\n' "$(wc -l < /tmp/onlinescreensaver_new.log | tr -d ' ')"
-    tail -n 3 /tmp/onlinescreensaver_new.log
+  if [ -f /tmp/trmndle_new.log ]; then
+    printf 'RAM log:           %s lines\n' "$(wc -l < /tmp/trmndle_new.log | tr -d ' ')"
+    tail -n 3 /tmp/trmndle_new.log
   else
     echo "RAM log:           absent (no activity since last flush, or LOGGING=0)"
   fi
@@ -183,9 +183,9 @@ trmnl_section() {
   else
     echo "no image_url parsed"
   fi
-  if [ -f /tmp/onlinescreensaver_new.log ]; then
+  if [ -f /tmp/trmndle_new.log ]; then
     echo "--- recent log lines ---"
-    tail -n 5 /tmp/onlinescreensaver_new.log
+    tail -n 5 /tmp/trmndle_new.log
   fi
 }
 
@@ -222,9 +222,9 @@ logs_section() {
   else
     echo "  no log file yet"
   fi
-  if [ -f /tmp/onlinescreensaver_new.log ]; then
-    echo "--- unflushed temp log ($(wc -c < /tmp/onlinescreensaver_new.log | tr -d ' ') bytes, last lines) ---"
-    tail -n 10 /tmp/onlinescreensaver_new.log
+  if [ -f /tmp/trmndle_new.log ]; then
+    echo "--- unflushed temp log ($(wc -c < /tmp/trmndle_new.log | tr -d ' ') bytes, last lines) ---"
+    tail -n 10 /tmp/trmndle_new.log
   fi
 }
 

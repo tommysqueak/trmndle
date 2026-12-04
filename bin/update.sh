@@ -15,7 +15,7 @@ if [ -e "config.sh" ]; then
 else
   echo "config.sh missing - copy config_example.sh to config.sh" >&2
   # set default values
-  TMPFILE=/tmp/tmp.onlinescreensaver.png
+  TMPFILE=/tmp/tmp.trmndle.png
 fi
 
 # load utils

@@ -1,18 +1,18 @@
 #!/bin/sh
-# Name: Online Screensaver: Toggle auto-download
+# Name: Trmndle: Toggle auto-download
 # Author: trmndle
 # Icon: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAHCCAAAAABwWKtbAAAEzElEQVR42u3dgZKbIBAAUL69P05nenNNTIwxypoF3s60Yz2C8AIcWsVShBBCCCGEEF1GFasBCxYsWLBgCViwYMGCBUvAggWrDyzX9WDBggULFqz5JhSwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQtWp1jPx3s+/P0R/6fZ2AMLFqxjJdrYfnB8KAYsWLCuwdr5NyxYsFphrU4dVmnuRzFYsGC1HbP2jGKmDrBgRU8dnEjDgpVtBv92T8wDWrBgzYKVOGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYsGDBggULFixYM2KVCz4xCNaR3ENLlBfrUPaxZcqKdXBF1rIVo2IdrGGsVU6sw1WcEOtwHYOtMmKdqONsWOeqGGqVDut0DSfCalG/MKtkWG3qNwdWs9rFWKV9gW3bXxPjYbWsXMxrLPJgRUyJJsBK107TYQU1gyFbVsBrcoYd4ONeKTTgPCsCqw6KFWLVXisFVpBVc61cWBXW1xpWa61UWLV9lDoWVqRV2/xhdYUVbdXwCLB6woq3aneMNFi1XqDVOVa5FKvAmg6r1g764ZexysVYZQSsWntoWrC6wSqXY5X+sWrtomnBggVrbqwLrZocDBYsWLBgwYIFCxasqbHKV7CKlqUbwoIFCxYsWLBgwYLlf3dgwYIF6zsXaQa4i8b9WbDcU1rdrdwllvvgYbXF8uxOtqY1zFNhnjeEFYTlGWlYQVh3tSmprZKtGBK6ZsgYWKFa4y7cE7nO0ShYcVpDrq0cpDX6MnZBy/6NhBXTtIZdLjhsWdHRlwvOuupiypbVeqo7OFZJPAbmGuAbrwdfh8cqCa1SzrOavsOizoFVslklPDds+t6dOhHW2Tc61QGxmr3iK5SqA6ySxyrdZeV2LavCuvp0MBtWO6voOydyvVjtdPaxZcqL5T3Sn5bugk8Mg5UsYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLFiwTmO9iQP5tk+5/ynzz6sECxYsWLBgwTo4z9pRox0/uzrlJ6ywYMGCBQsWrK6wTs6eYMGCBQsWLFijY20V5GjKo5doYMGCBQsWLFgu0bieBQsWLFiwYMGCBQsWLFiwYHWO9Um+7VPuv1E0xT2lsGDBggUL1hxY4wcsWLBgwYIFCxYsWLBgwYIFCxYsWLBgwYIFCxYsWLBgwYIFCxYsWLBgwYIFCxYsWLBgwYIFCxYsWLB6wPrzL362fvfctm8pflIt09z215U8f3Ndbi23H/O5z/91PutlWC0NrC9hPR54DWuZ7nWax7SvvoDnL2PJvJVmTz6LcsFKgbX8U3ek24u13c2X22v5w+od67cjbGHd0qwP72uD8asB/nl72RnXfyE8D/CP+cDKh/W+G74b4B+71Nq/93TVV5/b6oZPZYI1ONZ9Nz+L9Zzb489gfR/rk9OIvac7y73n83/1ZW0N/LC+j+USDSxYsGDBggULFixYsGBNiTVfwIIFCxYsWAIWLFiwYMESsGDBggULloAFC1YfWEIIIYQQQoj08RfKoH2y6/0msgAAAABJRU5ErkJggg==
 
-if [ -f /etc/upstart/onlinescreensaver.conf ]; then
+if [ -f /etc/upstart/trmndle.conf ]; then
   echo "Disabling auto-download..."
-  if sh /mnt/us/extensions/onlinescreensaver/bin/disable.sh; then
+  if sh /mnt/us/extensions/trmndle/bin/disable.sh; then
     echo "Auto-download disabled"
   else
     echo "Disable failed - check log"
   fi
 else
   echo "Enabling auto-download..."
-  if sh /mnt/us/extensions/onlinescreensaver/bin/enable.sh; then
+  if sh /mnt/us/extensions/trmndle/bin/enable.sh; then
     echo "Auto-download enabled"
   else
     echo "Enable failed - check log"

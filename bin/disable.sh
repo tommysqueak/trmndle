@@ -18,10 +18,10 @@ else
   exit
 fi
 
-logger "Disabling online screensaver auto-update"
+logger "Disabling trmndle auto-update"
 
-stop onlinescreensaver || true
+stop trmndle || true
 
 mntroot rw
-rm /etc/upstart/onlinescreensaver.conf
+rm /etc/upstart/trmndle.conf
 mntroot ro

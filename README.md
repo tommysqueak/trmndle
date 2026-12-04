@@ -29,18 +29,18 @@
   - `TRMNL_API_KEY` - Your TRMNL access token
   - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - the default is `/mnt/us/screensavers`; linkss users switch to the linkss paths documented in `config_example.sh`
 
-3. Copy the folder to your kindle at /mnt/us/extensions/onlinescreensaver, use either:
+3. Copy the folder to your kindle at /mnt/us/extensions/trmndle, use either:
   a) USB - Connect a USB cable to Kindle and your computer and copy the files to the folder
   b) SSH - 
    ```bash
-   scp bin/* root@kindle:/mnt/us/extensions/onlinescreensaver/bin/
+   scp bin/* root@kindle:/mnt/us/extensions/trmndle/bin/
    ```
    Replace `root@kindle` with your device's host or IP.
 
 4. Copy the launcher files, whichever applies:
   i) KUAL - copy the menu files:
    ```bash
-   scp menu.json config.xml root@kindle:/mnt/us/extensions/onlinescreensaver/
+   scp menu.json config.xml root@kindle:/mnt/us/extensions/trmndle/
    ```
   ii) Scriptlets - copy the documents files:
    a) USB - copy the scripts from the release's `documents/` folder into the kindle's `documents` folder
@@ -50,8 +50,8 @@
    ```
 
 5. Enable the scheduled updating, use either:
-  i) via KUAL - Open KUAL on the kindle navigate to Online-Screensaver and click 'Enable auto-download'
-  ii) via the library - Tap 'Online Screensaver: Toggle auto-download'
+  i) via KUAL - Open KUAL on the kindle navigate to Trmndle and click 'Enable auto-download'
+  ii) via the library - Tap 'Trmndle: Toggle auto-download'
   iii) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
 
 ## Troublshooting
@@ -67,7 +67,7 @@ Do this first.
 1. SSH on to your kindle
 2. Run `sh update.sh` - this should run a single fetch from TRMNL
 3. Did it download and add the TRMNL image to `/mnt/us/linkss/screensavers`?
-4. Check the logs `tail -f /tmp/onlinescreensaver_new.log` and `tail -f /mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log`
+4. Check the logs `tail -f /tmp/trmndle_new.log` and `tail -f /mnt/us/extensions/trmndle/log/trmndle.log`
 5. Run `sh troubleshoot.sh` - this runs checks and will show any problems with setup
 
 ### Check scheduling
@@ -77,7 +77,7 @@ If the image is downloading but your not seeing it happen regularly on a schedul
 1. Hold the power button down on the Kindle for 5s to reboot.
 2. Once it restarts, SSH on to your kindle
 4. Press the power button - this should trigger an update and logs
-4. Check the logs `tail -f /tmp/onlinescreensaver_new.log` and `tail -f /mnt/us/extensions/onlinescreensaver/log/onlinescreensaver.log`
+4. Check the logs `tail -f /tmp/trmndle_new.log` and `tail -f /mnt/us/extensions/trmndle/log/trmndle.log`
 5. Run `sh troubleshoot.sh` - this runs checks and will show any problems with setup
 
 ### Classic restart fix

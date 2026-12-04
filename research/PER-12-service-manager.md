@@ -18,7 +18,7 @@
 
 ## What the repo does today
 
-`bin/enable.sh` guards on `[ -d /etc/upstart ]` (exits "device too old" otherwise), copies `onlinescreensaver.conf` there, runs `initctl reload configuration`, `start onlinescreensaver`, and verifies with `initctl status`. `bin/disable.sh` stops the job and removes the conf. That is exactly the mechanism still current on PW4 through PW6.
+`bin/enable.sh` guards on `[ -d /etc/upstart ]` (exits "device too old" otherwise), copies `trmndle.conf` there, runs `initctl reload configuration`, `start trmndle`, and verifies with `initctl status`. `bin/disable.sh` stops the job and removes the conf. That is exactly the mechanism still current on PW4 through PW6.
 
 Community scripts that must span pre-5.x devices fork on this same check (`[ -d /etc/upstart ] && INIT_TYPE="upstart" || INIT_TYPE="sysv"`, e.g. [ReKindle](https://github.com/ReKindleOS/ReKindle/blob/main/kindle/ReKindleStop.sh)). This repo declares a 5th-gen floor, so the SysV branch is out of scope by design — the existing guard already covers it.
 
