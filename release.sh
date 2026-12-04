@@ -5,8 +5,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 STAGING="$(mktemp -d "${TMPDIR:-/tmp}/trmndle-release.XXXXXX")"
 trap 'rm -rf "${STAGING}"' EXIT INT TERM
 
-mkdir "${STAGING}/trmndle" "${STAGING}/trmndle/bin" "${STAGING}/trmndle/documents"
-cp "${ROOT}"/bin/*.sh "${ROOT}/bin/trmndle.conf" "${STAGING}/trmndle/bin/"
+mkdir "${STAGING}/trmndle" "${STAGING}/trmndle/documents"
+cp -R "${ROOT}/bin" "${STAGING}/trmndle/bin"
 cp "${ROOT}"/documents/*.sh "${STAGING}/trmndle/documents/"
 cp "${ROOT}/config.xml" "${ROOT}/menu.json" "${ROOT}/LICENSE" "${STAGING}/trmndle/"
 rm -f "${STAGING}/trmndle/bin/config.sh"
