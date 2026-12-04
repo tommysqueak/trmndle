@@ -54,6 +54,38 @@
   ii) via the library - Tap 'Trmndle: Toggle auto-download'
   iii) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
 
+### Check the copy
+
+Once the files are copied, your kindle should look like this (scriptlet install, default config):
+
+```text
+/ (Kindle root storage)
+├── documents/
+│   ├── trmndle-toggle.sh
+│   └── trmndle-update.sh
+├── extensions/
+│   └── trmndle/
+│       ├── bin/
+│       │   ├── config.sh
+│       │   ├── config_example.sh
+│       │   ├── disable.sh
+│       │   ├── enable.sh
+│       │   ├── scheduler.sh
+│       │   ├── trmndle.conf
+│       │   ├── trmnl.sh
+│       │   ├── troubleshoot.sh
+│       │   ├── uninstall.sh
+│       │   ├── update.sh
+│       │   └── utils.sh
+│       ├── config.xml
+│       └── menu.json
+└── screensavers/
+    └── trmnl.png
+```
+
+- KUAL users have `config.xml` & `menu.json` but no `documents/` files; scriptlet users the other way round
+- `screensavers/trmnl.png` appears after the first update - linkss users find `bg_ss00.png` under `/mnt/us/linkss/screensavers`
+
 ## Troublshooting
 
 The two main things to go wrong are - it fails to download the image or it doesn't automatically update the image on the Kindle screen.
