@@ -38,11 +38,9 @@
    ```
    Replace `root@kindle` with your device's host or IP.
 
-4. Copy the launcher files, whichever applies:
-  i) KUAL - already in the folder, nothing more to copy
-  ii) Scriptlets - copy the scripts from the `trmndle/documents/` folder into the kindle's `documents` folder:
-   a) USB - Connect a USB cable and copy them across
-   b) SSH - 
+4. Copy the launcher files (not needed if it's a KUAL installation) - copy the scripts from the `trmndle/documents/` folder into the kindle's `documents` folder:
+  a) USB - Connect a USB cable and copy them across
+  b) SSH - 
    ```bash
    scp trmndle/documents/*.sh root@kindle:/mnt/us/documents/
    ```
