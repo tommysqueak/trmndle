@@ -42,6 +42,14 @@ EOF
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "unescapes query parameters in image_url" "https://images.example/p.png&v=2" "${out}"
 
+# signed urls may also carry escaped question marks
+cat > "${SB}/response.json" << 'EOF'
+{"status":0,"image_url":"https:\/\/images.example\/p.png\u003Fv=2","filename":"screen-q","refresh_rate":900}
+EOF
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "unescapes unicode escapes in image_url" "https://images.example/p.png?v=2" "${out}"
+
 # API may send a rate below the device floor; clamped value must be persisted
 cat > "${SB}/response.json" << 'EOF'
 {"status":0,"image_url":"https:\/\/images.example\/p.png","filename":"screen-y","refresh_rate":60}

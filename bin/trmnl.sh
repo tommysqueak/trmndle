@@ -5,6 +5,56 @@ reset_refresh_rate() {
   echo 300 > refresh_rate
 }
 
+json_unescape() {
+  printf '%s' "$1" | LC_ALL=C awk '
+    function utf8(cp, r) {
+      if (cp < 128) r = sprintf("%c", cp)
+      else if (cp < 2048) r = sprintf("%c", int(cp / 64) + 192) sprintf("%c", cp % 64 + 128)
+      else r = sprintf("%c", int(cp / 4096) + 224) sprintf("%c", int(cp / 64) % 64 + 128) sprintf("%c", cp % 64 + 128)
+      return r
+    }
+    {
+      s = $0
+      out = ""
+      n = length(s)
+      i = 1
+      while (i <= n) {
+        c = substr(s, i, 1)
+        if (c != "\\") {
+          out = out c
+          i++
+          continue
+        }
+        d = substr(s, i + 1, 1)
+        if (d == "/") {
+          out = out "/"
+          i += 2
+        } else if (d == "u") {
+          hex = substr(s, i + 2, 4)
+          ok = length(hex) == 4
+          for (k = 1; k <= 4; k++) {
+            if (index("0123456789abcdefABCDEF", substr(hex, k, 1)) == 0) ok = 0
+          }
+          if (ok) {
+            cp = 0
+            for (k = 1; k <= 4; k++) {
+              cp = cp * 16 + index("0123456789abcdef", tolower(substr(hex, k, 1))) - 1
+            }
+            out = out utf8(cp)
+            i += 6
+          } else {
+            out = out c
+            i++
+          }
+        } else {
+          out = out c
+          i++
+        }
+      }
+      printf "%s", out
+    }'
+}
+
 get_trmnl_image() {
   if [ -z "${TRMNL_API_KEY}" ]; then
     logger "No TRMNL_BASE_URL provided. Add to config.sh."
@@ -50,7 +100,8 @@ get_trmnl_image() {
 
     # Parse JSON (naive sed approach)
     local image_url
-    image_url="$(echo "${trmnl_response}" | sed -n 's/.*"image_url":"\([^"]*\)".*/\1/p' | sed 's/\\u0026/\&/g' | sed 's/\\//g')"
+    image_url="$(printf '%s\n' "${trmnl_response}" | sed -n 's/.*"image_url":"\([^"]*\)".*/\1/p')"
+    image_url="$(json_unescape "${image_url}")"
 
     logger "TRMNL_image_url: ${image_url}"
 
