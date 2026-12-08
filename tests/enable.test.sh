@@ -36,6 +36,8 @@ assert_file "installs conf into upstart dir" "${up_dir}/trmndle.conf"
 start_calls="$(grep -c '^start trmndle' "${STUB_LOG}")"
 assert_eq "retries start until job is registered" "3" "${start_calls:-0}"
 
+stub_count "reloads upstart configuration" "initctl reload-configuration" "1"
+
 n=0
 while [ ! -f "${DECOY_MARKER}" ] && [ "${n}" -lt 5 ]; do
   sleep 1
