@@ -66,6 +66,14 @@ EOF
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "emits unicode-escaped backslash literally in image_url" "https://images.example/a\nb.png" "${out}"
 
+# non-ascii codepoints must come out as utf-8 bytes
+cat > "${SB}/response.json" << 'EOF'
+{"status":0,"image_url":"https:\/\/images.example\/caf\u00E9.png","filename":"screen-e","refresh_rate":900}
+EOF
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "emits non-ascii unicode escapes as utf-8" "https://images.example/café.png" "${out}"
+
 # API may send a rate below the device floor; clamped value must be persisted
 cat > "${SB}/response.json" << 'EOF'
 {"status":0,"image_url":"https:\/\/images.example\/p.png","filename":"screen-y","refresh_rate":60}
