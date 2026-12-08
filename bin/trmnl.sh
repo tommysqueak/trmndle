@@ -29,6 +29,9 @@ json_unescape() {
         if (d == "/") {
           out = out "/"
           i += 2
+        } else if (d == "\\") {
+          out = out "\\"
+          i += 2
         } else if (d == "u") {
           hex = substr(s, i + 2, 4)
           ok = length(hex) == 4
@@ -119,7 +122,7 @@ get_trmnl_image() {
 
   fi
 
-  echo "${image_url}"
+  printf '%s\n' "${image_url}"
 }
 
 get_kindle_dimensions() {

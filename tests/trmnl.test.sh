@@ -50,6 +50,22 @@ EOF
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "unescapes unicode escapes in image_url" "https://images.example/p.png?v=2" "${out}"
 
+# backslash before n must not become a newline in the emitted url
+cat > "${SB}/response.json" << 'EOF'
+{"status":0,"image_url":"https:\/\/images.example\/a\\nb.png","filename":"screen-b","refresh_rate":900}
+EOF
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "unescapes escaped backslashes in image_url" "https://images.example/a\nb.png" "${out}"
+
+# the same backslash encoded as \u005C takes a different path through the unescaper
+cat > "${SB}/response.json" << 'EOF'
+{"status":0,"image_url":"https:\/\/images.example\/a\u005Cnb.png","filename":"screen-b2","refresh_rate":900}
+EOF
+
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_eq "emits unicode-escaped backslash literally in image_url" "https://images.example/a\nb.png" "${out}"
+
 # API may send a rate below the device floor; clamped value must be persisted
 cat > "${SB}/response.json" << 'EOF'
 {"status":0,"image_url":"https:\/\/images.example\/p.png","filename":"screen-y","refresh_rate":60}
