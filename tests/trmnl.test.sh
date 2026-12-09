@@ -66,5 +66,15 @@ out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_
 assert_eq "failed api call yields no image url" "" "${out}"
 assert_eq "failed api call resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
 
+out="$(cd "${SB}" && . ./config.sh && TRMNL_API_KEY= && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_contains "missing api key names TRMNL_API_KEY" "TRMNL_API_KEY" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
+
+out="$(cd "${SB}" && . ./config.sh && TRMNL_BASE_URL= && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_contains "missing base url names TRMNL_BASE_URL" "TRMNL_BASE_URL" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
+
+out="$(cd "${SB}" && . ./config.sh && TRMNL_API_KEY= TRMNL_BASE_URL= && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+assert_contains "both missing names TRMNL_API_KEY" "TRMNL_API_KEY" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
+assert_contains "both missing names TRMNL_BASE_URL" "TRMNL_BASE_URL" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
+
 drop_sandbox
 summary
