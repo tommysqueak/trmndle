@@ -3,6 +3,7 @@
 . "$(dirname "$0")/sandbox.sh"
 
 API_JSON='{"status":0,"image_url":"http:\/\/image.example\/img.png","filename":"screen-a0f848-1795105057","refresh_rate":900,"reset_firmware":false,"update_firmware":false,"firmware_url":null,"special_function":"sleep","maximum_compatibility":false,"image_url_timeout":30}'
+PNG_BODY="$(printf '\211PNGDATA-FOR-TEST')"
 
 new_sandbox
 
@@ -38,7 +39,7 @@ batt_full=0
 Battery logging: On
 EOF
 printf '%s' "${API_JSON}" > "${SB}/response.json"
-printf 'PNGDATA-FOR-TEST' > "${SB}/image_body"
+printf '%s' "${PNG_BODY}" > "${SB}/image_body"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_BODY_FILE="${SB}/image_body"
 
@@ -46,7 +47,7 @@ export STUB_CURL_BODY_FILE="${SB}/image_body"
 
 stub_count "enables wireless" "lipc-set-prop com.lab126.cmd wirelessEnable 1" 1
 stub_count "polls cmState until connected" "lipc-get-prop com.lab126.wifid cmState" 3
-assert_contains "screensaver updated after wifi connect" "PNGDATA-FOR-TEST" "$(cat "${SB}/screensavers/bg_ss00.png" 2> /dev/null)"
+assert_eq "screensaver updated after wifi connect" "${PNG_BODY}" "$(cat "${SB}/screensavers/bg_ss00.png" 2> /dev/null)"
 
 drop_sandbox
 summary
