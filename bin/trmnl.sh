@@ -6,12 +6,12 @@ reset_refresh_rate() {
 }
 
 get_trmnl_image() {
-  if [ -z "${TRMNL_API_KEY}" ]; then
-    logger "No TRMNL_BASE_URL provided. Add to config.sh."
-  fi
-
-  if [ -z "${TRMNL_BASE_URL}" ]; then
-    logger "No TRMNL_BASE_URL provided. Add to config.sh."
+  local missing_settings
+  missing_settings=""
+  [ -z "${TRMNL_API_KEY}" ] && missing_settings="${missing_settings} TRMNL_API_KEY,"
+  [ -z "${TRMNL_BASE_URL}" ] && missing_settings="${missing_settings} TRMNL_BASE_URL,"
+  if [ -n "${missing_settings}" ]; then
+    logger "Missing${missing_settings%,}. Add to config.sh."
   fi
 
   local mac_address
