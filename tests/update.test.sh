@@ -3,13 +3,14 @@
 . "$(dirname "$0")/sandbox.sh"
 
 API_JSON='{"status":0,"image_url":"http:\/\/image.example\/img.png","filename":"screen-a0f848-1795105057","refresh_rate":900,"reset_firmware":false,"update_firmware":false,"firmware_url":null,"special_function":"sleep","maximum_compatibility":false,"image_url_timeout":30}'
+PNG_BODY="$(printf '\211PNGDATA-FOR-TEST')"
 
 run_update() {
   (cd "${SB}" && sh ./update.sh)
 }
 
 new_sandbox
-printf 'PNGDATA-FOR-TEST' > "${SB}/image_body"
+printf '%s' "${PNG_BODY}" > "${SB}/image_body"
 
 # A: two-step flow while powerd reports Screen Saver state
 set_lipc_output com.lab126.powerd status << 'EOF'
@@ -31,7 +32,7 @@ export STUB_CURL_BODY_FILE="${SB}/image_body"
 
 run_update > /dev/null 2>&1
 
-assert_contains "image written to SCREENSAVERFILE" "PNGDATA-FOR-TEST" "$(cat "${SB}/screensavers/bg_ss00.png")"
+assert_eq "image written to SCREENSAVERFILE" "${PNG_BODY}" "$(cat "${SB}/screensavers/bg_ss00.png")"
 if [ -f "${SB}/tmp.png" ]; then fail "temp file removed after success"; else pass; fi
 stub_count "trmnl image downloaded" "curl -fsS -m 20 -o ${SB}/tmp.png http://image.example/img.png" 1
 stub_called "screen refreshed via eips" "eips -f -g ${SB}/screensavers/bg_ss00.png"
@@ -42,14 +43,14 @@ drop_sandbox
 
 # B: image still written when device is active (no screen refresh)
 new_sandbox
-printf 'PNGDATA-FOR-TEST' > "${SB}/image_body"
+printf '%s' "${PNG_BODY}" > "${SB}/image_body"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_BODY_FILE="${SB}/image_body"
 
 run_update > /dev/null 2>&1
 
-assert_contains "image written while active" "PNGDATA-FOR-TEST" "$(cat "${SB}/screensavers/bg_ss00.png")"
+assert_eq "image written while active" "${PNG_BODY}" "$(cat "${SB}/screensavers/bg_ss00.png")"
 stub_count "no eips refresh while active" "eips -f -g" 0
 drop_sandbox
 
@@ -93,4 +94,35 @@ err="$(run_update 2>&1 > /dev/null)"
 assert_contains "missing config.sh warned" "config.sh missing - copy config_example.sh to config.sh" "${err}"
 
 drop_sandbox
+
+# F: non-PNG body with exit 0 is rejected; old image kept and refresh_rate reset
+new_sandbox
+printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '23166\n' > "${SB}/refresh_rate"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+printf '<html>captive portal error page</html>' > "${SB}/image_body"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_BODY_FILE="${SB}/image_body"
+
+if run_update > /dev/null 2>&1; then fail "non-PNG body fails the update"; else pass; fi
+assert_contains "old image kept on non-PNG body" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
+if [ -f "${SB}/tmp.png" ]; then fail "temp file cleaned up after non-PNG body"; else pass; fi
+assert_eq "refresh_rate reset on non-PNG body" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+stub_count "no eips refresh with non-PNG body" "eips -f -g" 0
+assert_contains "non-PNG body logged" "not a valid PNG image" "$(cat "${SB}/test.log")"
+drop_sandbox
+
+# G: empty body with exit 0 is rejected the same way
+new_sandbox
+printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '23166\n' > "${SB}/refresh_rate"
+printf '%s' "${API_JSON}" > "${SB}/response.json"
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_BODY=""
+
+if run_update > /dev/null 2>&1; then fail "empty body fails the update"; else pass; fi
+assert_contains "old image kept on empty body" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
+assert_eq "refresh_rate reset on empty body" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+drop_sandbox
+
 summary

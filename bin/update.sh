@@ -52,13 +52,25 @@ curl_output="$(curl -fsS -m 20 -o "${TMPFILE}" "${image_url}" 2>&1)"
 curl_exit_code=$?
 
 if [ "${curl_exit_code}" -eq 0 ]; then
-  mv "${TMPFILE}" "${SCREENSAVERFILE}"
-  logger "Screen saver image updated successfully from ${image_url}"
-  # refresh screen
-  if [ "$(lipc-get-prop com.lab126.powerd status | grep "Ready" | wc -l)" -gt 0 ] \
-    || [ "$(lipc-get-prop com.lab126.powerd status | grep "Screen Saver" | wc -l)" -gt 0 ]; then
-    logger "Updating image on screen"
-    eips -f -g "${SCREENSAVERFILE}"
+  if [ -s "${TMPFILE}" ] && [ "$(head -c 4 "${TMPFILE}")" = "$(printf '\211PNG')" ]; then
+    mv "${TMPFILE}" "${SCREENSAVERFILE}"
+    logger "Screen saver image updated successfully from ${image_url}"
+    # refresh screen
+    if [ "$(lipc-get-prop com.lab126.powerd status | grep "Ready" | wc -l)" -gt 0 ] \
+      || [ "$(lipc-get-prop com.lab126.powerd status | grep "Screen Saver" | wc -l)" -gt 0 ]; then
+      logger "Updating image on screen"
+      eips -f -g "${SCREENSAVERFILE}"
+    fi
+  else
+    fail_msg="downloaded image is not a valid PNG image from ${image_url}"
+    logger "${fail_msg}"
+    echo "$(date): ${fail_msg}" >> "${LOGFILE}"
+
+    rm -f "${TMPFILE}"
+    logger "Removed invalid temporary file ${TMPFILE}"
+
+    reset_refresh_rate
+    exit 1
   fi
 else
   # Log detailed curl failure information
