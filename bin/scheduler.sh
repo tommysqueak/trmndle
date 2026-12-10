@@ -2,7 +2,7 @@
 #
 ##############################################################################
 #
-# Battery-efficient weather screensaver scheduler for Kindle
+# Battery-efficient TRMNL screensaver scheduler for Kindle
 #
 # Features:
 #   - updates at the refresh_rate returned by the TRMNL API
