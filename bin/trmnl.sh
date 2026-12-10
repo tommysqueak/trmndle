@@ -5,6 +5,22 @@ reset_refresh_rate() {
   echo 300 > refresh_rate
 }
 
+# The version lives in config.xml, the same source the release workflow reads.
+get_trmndle_version() {
+  local config_xml
+  for config_xml in ../config.xml config.xml; do
+    if [ -e "${config_xml}" ]; then
+      local version
+      version="$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' "${config_xml}")"
+      if [ -n "${version}" ]; then
+        echo "${version}"
+        return
+      fi
+    fi
+  done
+  echo "unknown"
+}
+
 get_trmnl_image() {
   local missing_settings
   missing_settings=""
@@ -26,6 +42,9 @@ get_trmnl_image() {
   local png_width="${png_dimensions#* }"
   local png_height="${png_dimensions% *}"
 
+  local trmndle_version
+  trmndle_version="$(get_trmndle_version)"
+
   local trmnl_response
   trmnl_response="$(
     curl -sL -m 20 \
@@ -35,7 +54,7 @@ get_trmnl_image() {
       -H "png-height: ${png_height}" \
       -H "rssi: 0" \
       -H "ID: ${mac_address}" \
-      -A "trmnl-kindle/0.1.1" \
+      -A "trmnl-kindle/${trmndle_version}" \
       "${TRMNL_BASE_URL}/api/display"
   )"
 
