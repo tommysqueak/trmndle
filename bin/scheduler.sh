@@ -78,6 +78,21 @@ do_update_cycle() {
   wifi_connection="$(wait_for_wifi_connection 30)"
   logger "WiFi state after groggy toggle: ${wifi_connection}"
 
+  if [ "${wifi_connection}" != "CONNECTED" ]; then
+    logger "WiFi not connected, attempting wireless recovery"
+    lipc-set-prop com.lab126.cmd wirelessEnable 0
+    sleep 20
+    lipc-set-prop com.lab126.cmd wirelessEnable 1
+    wifi_connection="$(wait_for_wifi_connection 30)"
+    logger "WiFi state after recovery: ${wifi_connection}"
+  fi
+
+  if [ "${wifi_connection}" != "CONNECTED" ]; then
+    logger "WiFi still not connected, skipping update"
+    reset_refresh_rate
+    return
+  fi
+
   # Check if userstore is available before attempting update
   if ! is_userstore_available; then
     logger "Skipping update - userstore not available (USB mass storage active)"
