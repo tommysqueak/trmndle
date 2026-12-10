@@ -3,6 +3,9 @@
 # Essential utility functions for Kindle scheduler
 ##############################################################################
 
+# Wake scheduling state; kept in RAM so USB mode never writes it to FAT
+REFRESH_RATE_FILE="/tmp/trmndle_refresh_rate"
+
 ##############################################################################
 # Checks if userstore (FAT partition) is safe to write to
 # Returns 0 if safe, 1 if not safe (USB mass storage active)

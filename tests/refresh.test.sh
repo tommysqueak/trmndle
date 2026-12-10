@@ -14,22 +14,22 @@ run_case() {
   assert_eq "$1" "$2" "${got}"
 }
 
-printf '900\n' > "${SB}/refresh_rate"
+printf '900\n' > "/tmp/trmndle_refresh_rate"
 run_case "reads persisted refresh rate" "900"
 
-rm -f "${SB}/refresh_rate"
+rm -f "/tmp/trmndle_refresh_rate"
 run_case "missing state file falls back to 300" "300"
 
-printf 'abc\n' > "${SB}/refresh_rate"
+printf 'abc\n' > "/tmp/trmndle_refresh_rate"
 run_case "non-numeric state file falls back to 300" "300"
 
-printf '\n' > "${SB}/refresh_rate"
+printf '\n' > "/tmp/trmndle_refresh_rate"
 run_case "empty state file falls back to 300" "300"
 
-printf '60\n' > "${SB}/refresh_rate"
+printf '60\n' > "/tmp/trmndle_refresh_rate"
 run_case "below-floor rate raised to 300" "300"
 
-printf '999999\n' > "${SB}/refresh_rate"
+printf '999999\n' > "/tmp/trmndle_refresh_rate"
 run_case "implausible 6-digit rate falls back to 300" "300"
 
 drop_sandbox

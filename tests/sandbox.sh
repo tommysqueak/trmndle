@@ -35,7 +35,7 @@ new_sandbox() {
   cp -R "$ROOT"/tests/stubs/lipc "${SB}/lipc"
   STUB_LIPC="${SB}/lipc"
   export STUB_LIPC
-  rm -f /tmp/trmndle_new.log
+  rm -f /tmp/trmndle_new.log /tmp/trmndle_refresh_rate
   PATH="${STUBS}:${PATH}"
   export PATH
 }
