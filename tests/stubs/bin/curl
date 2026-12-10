@@ -4,6 +4,8 @@ line="curl"
 url=
 file=
 want_file=0
+want_w=0
+emit_code=0
 for arg in "$@"; do
     line="$line $arg"
     if [ "$want_file" -eq 1 ]; then
@@ -11,8 +13,16 @@ for arg in "$@"; do
         want_file=0
         continue
     fi
+    if [ "$want_w" -eq 1 ]; then
+        case "$arg" in
+            *%{http_code}*) emit_code=1 ;;
+        esac
+        want_w=0
+        continue
+    fi
     case "$arg" in
         -o) want_file=1 ;;
+        -w) want_w=1 ;;
         -*) ;;
         *) url=$arg ;;
     esac
@@ -23,13 +33,18 @@ case "$url" in
     */api/display)
         body_file=$STUB_CURL_API_BODY_FILE
         body=$STUB_CURL_API_BODY
-        code=${STUB_CURL_API_EXIT:-0} ;;
+        code=${STUB_CURL_API_EXIT:-0}
+        http_code=${STUB_CURL_API_HTTP_CODE:-200} ;;
     *)
         body_file=$STUB_CURL_BODY_FILE
         body=$STUB_CURL_BODY
-        code=${STUB_CURL_EXIT:-0} ;;
+        code=${STUB_CURL_EXIT:-0}
+        http_code=${STUB_CURL_HTTP_CODE:-200} ;;
 esac
-[ "$code" -eq 0 ] || exit "$code"
+if [ "$code" -ne 0 ]; then
+    if [ "$emit_code" -eq 1 ]; then printf '\n000'; fi
+    exit "$code"
+fi
 if [ -n "$file" ]; then
     if [ -n "$body_file" ]; then
         /bin/cat "$body_file" > "$file"
@@ -43,4 +58,5 @@ else
         printf '%s' "$body"
     fi
 fi
+if [ "$emit_code" -eq 1 ]; then printf '\n%s' "$http_code"; fi
 exit 0

@@ -125,4 +125,22 @@ assert_contains "old image kept on empty body" "OLDDATA" "$(cat "${SB}/screensav
 assert_eq "refresh_rate reset on empty body" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
 drop_sandbox
 
+# H: API HTTP 500 with an error json body fails the update, logs the api error
+# and resets refresh_rate; no download is attempted
+new_sandbox
+printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
+printf '23166\n' > "${SB}/refresh_rate"
+cat > "${SB}/response.json" << 'EOF'
+{"status":500,"error":"Device not found","reset_firmware":true}
+EOF
+export STUB_CURL_API_BODY_FILE="${SB}/response.json"
+export STUB_CURL_API_HTTP_CODE=500
+
+if run_update > /dev/null 2>&1; then fail "api error fails the update"; else pass; fi
+assert_contains "old image kept on api error" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
+stub_count "no download attempted on api error" "curl -fsS" 0
+assert_contains "api error logged with status code" "TRMNL API error (HTTP 500)" "$(cat /tmp/trmndle_new.log)"
+assert_eq "refresh_rate reset on api error" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+drop_sandbox
+
 summary
