@@ -5,22 +5,6 @@ reset_refresh_rate() {
   echo 300 > refresh_rate
 }
 
-# The version lives in config.xml, the same source the release workflow reads.
-get_trmndle_version() {
-  local config_xml
-  for config_xml in ../config.xml config.xml; do
-    if [ -e "${config_xml}" ]; then
-      local version
-      version="$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' "${config_xml}")"
-      if [ -n "${version}" ]; then
-        echo "${version}"
-        return
-      fi
-    fi
-  done
-  echo "unknown"
-}
-
 get_trmnl_image() {
   local missing_settings
   missing_settings=""
