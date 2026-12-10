@@ -104,9 +104,9 @@ scheduler_section() {
   else
     echo "RAM log:           absent (no activity since last flush, or LOGGING=0)"
   fi
-  if [ -f refresh_rate ]; then
-    printf 'refresh_rate file: %s\n' "$(cat refresh_rate)"
-    ls -l refresh_rate | awk '{print "  last written:", $6, $7, $8}'
+  if [ -f "${REFRESH_RATE_FILE}" ]; then
+    printf 'refresh_rate file: %s\n' "$(cat "${REFRESH_RATE_FILE}")"
+    ls -l "${REFRESH_RATE_FILE}" | awk '{print "  last written:", $6, $7, $8}'
   else
     echo "refresh_rate file: absent (no update has persisted one; 300s fallback applies)"
   fi
@@ -114,8 +114,8 @@ scheduler_section() {
 
 refresh_section() {
   section "refresh"
-  if [ -f refresh_rate ]; then
-    printf 'refresh_rate: %s seconds\n' "$(cat refresh_rate)"
+  if [ -f "${REFRESH_RATE_FILE}" ]; then
+    printf 'refresh_rate: %s seconds\n' "$(cat "${REFRESH_RATE_FILE}")"
   else
     echo "no refresh_rate stored yet (no successful update)"
   fi

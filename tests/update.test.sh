@@ -57,7 +57,7 @@ drop_sandbox
 # C: download failure keeps old image, logs via RAM log, resets refresh_rate
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_EXIT=4
@@ -70,19 +70,19 @@ ram_log="$(cat /tmp/trmndle_new.log 2> /dev/null)"
 assert_contains "curl failure logged to RAM log" "curl failed with exit code 4" "${ram_log}"
 assert_contains "curl exit code meaning logged to RAM log" "curl error: Unknown exit code 4" "${ram_log}"
 if [ -f "${SB}/test.log" ]; then fail "failure written directly to FAT log"; else pass; fi
-assert_eq "refresh_rate reset on download failure" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "refresh_rate reset on download failure" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 drop_sandbox
 
 # D: empty API response fails the update without attempting a download
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 export STUB_CURL_BODY=""
 
 if run_update > /dev/null 2>&1; then fail "empty api response fails the update"; else pass; fi
 assert_contains "old image kept on empty api response" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
 stub_count "no download attempted with empty url" "curl -fsS" 0
-assert_eq "refresh_rate reset on empty api response" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "refresh_rate reset on empty api response" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 drop_sandbox
 
 # E: missing config.sh warns but the update still runs
@@ -101,7 +101,7 @@ drop_sandbox
 # F: non-PNG body with exit 0 is rejected; old image kept and refresh_rate reset
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 printf '<html>captive portal error page</html>' > "${SB}/image_body"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
@@ -110,7 +110,7 @@ export STUB_CURL_BODY_FILE="${SB}/image_body"
 if run_update > /dev/null 2>&1; then fail "non-PNG body fails the update"; else pass; fi
 assert_contains "old image kept on non-PNG body" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
 if [ -f "${SB}/tmp.png" ]; then fail "temp file cleaned up after non-PNG body"; else pass; fi
-assert_eq "refresh_rate reset on non-PNG body" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "refresh_rate reset on non-PNG body" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 stub_count "no eips refresh with non-PNG body" "eips -f -g" 0
 assert_contains "non-PNG body logged" "not a valid PNG image" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
 drop_sandbox
@@ -118,20 +118,20 @@ drop_sandbox
 # G: empty body with exit 0 is rejected the same way
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 export STUB_CURL_BODY=""
 
 if run_update > /dev/null 2>&1; then fail "empty body fails the update"; else pass; fi
 assert_contains "old image kept on empty body" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
-assert_eq "refresh_rate reset on empty body" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "refresh_rate reset on empty body" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 drop_sandbox
 
 # H: USB mass storage active - update skips without touching FAT or network
 new_sandbox
 printf 'OLDDATA' > "${SB}/screensavers/bg_ss00.png"
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 printf '%s' "${API_JSON}" > "${SB}/response.json"
 export STUB_CURL_API_BODY_FILE="${SB}/response.json"
 set_lipc_output com.lab126.volumd userstoreIsAvailable << 'EOF'
@@ -142,7 +142,7 @@ if run_update > /dev/null 2>&1; then pass; else fail "update skips (exit 0) when
 assert_contains "old image kept while USB mounted" "OLDDATA" "$(cat "${SB}/screensavers/bg_ss00.png")"
 stub_count "no curl calls while USB mounted" "curl" 0
 assert_contains "skip reason logged to RAM log" "userstore not available" "$(cat /tmp/trmndle_new.log 2> /dev/null)"
-assert_eq "refresh_rate untouched while USB mounted" "23166" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "refresh_rate untouched while USB mounted" "23166" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 if [ -f "${SB}/test.log" ]; then fail "FAT log touched while USB mounted"; else pass; fi
 drop_sandbox
 
