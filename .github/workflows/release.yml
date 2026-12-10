@@ -35,21 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sync to the current main tip
-        run: |
-          git fetch origin main
-          git rebase origin/main
       - name: Stamp version into config.xml
         run: |
           version="${GITHUB_REF_NAME#v}"
           sed -i "s|<version>[^<]*</version>|<version>${version}</version>|" config.xml
-      - name: Commit the stamped version to main
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: stamp config.xml with release version ${version}"
-          git push origin HEAD:main
       - name: Package
         run: |
           sh release.sh
