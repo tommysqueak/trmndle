@@ -89,7 +89,7 @@ do_update_cycle() {
   local update_pid=$!
 
   # Wait for update to complete with timeout
-  local timeout=20 # 20 seconds
+  local timeout=50 # 50 seconds
   local elapsed=0
 
   while [ "${elapsed}" -lt "${timeout}" ]; do
