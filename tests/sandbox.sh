@@ -32,6 +32,8 @@ new_sandbox() {
   export STUB_CURL_API_BODY_FILE=
   export STUB_CURL_EXIT=
   export STUB_CURL_API_EXIT=
+  export STUB_CURL_HTTP_CODE=
+  export STUB_CURL_API_HTTP_CODE=
   cp -R "$ROOT"/tests/stubs/lipc "${SB}/lipc"
   STUB_LIPC="${SB}/lipc"
   export STUB_LIPC
