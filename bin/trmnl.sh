@@ -26,6 +26,9 @@ get_trmnl_image() {
   local png_width="${png_dimensions#* }"
   local png_height="${png_dimensions% *}"
 
+  local trmndle_version
+  trmndle_version="$(get_trmndle_version)"
+
   local trmnl_response
   trmnl_response="$(
     curl -sL -m 20 -w '\n%{http_code}' \
@@ -35,7 +38,7 @@ get_trmnl_image() {
       -H "png-height: ${png_height}" \
       -H "rssi: 0" \
       -H "ID: ${mac_address}" \
-      -A "trmnl-kindle/0.1.1" \
+      -A "trmnl-kindle/${trmndle_version}" \
       "${TRMNL_BASE_URL}/api/display"
   )"
 

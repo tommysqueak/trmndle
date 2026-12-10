@@ -22,6 +22,17 @@ new_sandbox() {
   cp "$ROOT"/bin/*.sh "${SB}/"
   cp "$ROOT"/bin/trmndle.conf "${SB}/"
   mkdir -p "${SB}/screensavers"
+  # fixture manifest with a version unrelated to the repo's, so UA assertions prove derivation
+  cat > "${SB}/config.xml" << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<extension>
+	<information>
+		<name>Trmndle</name>
+		<version>9.9</version>
+		<id>Trmndle</id>
+	</information>
+</extension>
+EOF
   write_config ""
   STUB_LOG="${SB}/stubs.log"
   : > "${STUB_LOG}"

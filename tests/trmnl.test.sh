@@ -31,6 +31,7 @@ stub_called "png-height/screen-height is passed to api (landscape swap)" "png-he
 stub_called "battery percent passed to api" "percent-charged: 7"
 stub_called "access-token passed to api" "access-token: test-key"
 stub_called "Device ID (mac address) passed to api" "ID: AA:BB:CC:DD:EE:FF"
+stub_called "User-Agent version comes from config.xml" "trmnl-kindle/9.9"
 
 assert_eq "persists refresh_rate for scheduler" "900" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 
@@ -90,6 +91,11 @@ out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_
 assert_eq "http 200 error body yields no image url" "" "${out}"
 assert_eq "http 200 error body resets refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 assert_contains "http 200 error body logged as api error" "TRMNL API error (HTTP 200)" "$(cat "${ram_log}")"
+
+# scriptlet installs ship no config.xml; the UA must still be well-formed
+rm -f "${SB}/config.xml"
+out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
+stub_called "UA falls back to 0.0.1 without config.xml" "trmnl-kindle/0.0.1"
 
 drop_sandbox
 summary

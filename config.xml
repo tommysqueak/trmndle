@@ -2,8 +2,8 @@
 <extension>
 	<information>
 		<name>Trmndle</name>
-		<version>0.4</version>
-		<author>peterson</author>
+		<version>0.5</version>
+		<author>Tom Philip</author>
 		<id>Trmndle</id>
 	</information>
 	<menus>

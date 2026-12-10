@@ -134,3 +134,23 @@ set_rtc_wakeup_relative() {
   logger "RTC wakeup set for ${seconds_from_now} seconds from now (${wake_at})"
   return 0
 }
+
+##############################################################################
+# Reads the Trmndle version from config.xml, probing the extension root then
+# the working directory. Falls back to 0.0.1 when no manifest exists
+# (scriptlet installs)
+
+get_trmndle_version() {
+  local config_xml
+  for config_xml in ../config.xml config.xml; do
+    if [ -e "${config_xml}" ]; then
+      local version
+      version="$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' "${config_xml}")"
+      if [ -n "${version}" ]; then
+        echo "${version}"
+        return
+      fi
+    fi
+  done
+  echo "0.0.1"
+}
