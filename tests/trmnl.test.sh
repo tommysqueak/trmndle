@@ -70,7 +70,7 @@ assert_eq "failed api call resets refresh_rate" "300" "$(cat "${SB}/refresh_rate
 # scriptlet installs ship no config.xml; the UA must still be well-formed
 rm -f "${SB}/config.xml"
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
-stub_called "UA falls back to unknown version without config.xml" "trmnl-kindle/unknown"
+stub_called "UA falls back to 0.0.1 without config.xml" "trmnl-kindle/0.0.1"
 
 drop_sandbox
 summary

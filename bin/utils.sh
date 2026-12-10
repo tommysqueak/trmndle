@@ -134,7 +134,7 @@ set_rtc_wakeup_relative() {
 
 ##############################################################################
 # Reads the Trmndle version from config.xml, probing the extension root then
-# the working directory. Falls back to a placeholder when no manifest exists
+# the working directory. Falls back to 0.0.1 when no manifest exists
 # (scriptlet installs)
 
 get_trmndle_version() {
@@ -149,5 +149,5 @@ get_trmndle_version() {
       fi
     fi
   done
-  echo "unknown"
+  echo "0.0.1"
 }
