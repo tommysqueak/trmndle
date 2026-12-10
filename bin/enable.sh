@@ -35,7 +35,7 @@ ps xa 2> /dev/null | grep "[s]cheduler.sh" | awk '{print $1}' | while read -r pi
   kill "${pid}" 2> /dev/null
 done
 
-initctl reload configuration > /dev/null 2>&1
+initctl reload-configuration > /dev/null 2>&1
 
 n=0
 until start trmndle > /dev/null 2>&1; do
