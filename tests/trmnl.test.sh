@@ -32,7 +32,7 @@ stub_called "battery percent passed to api" "percent-charged: 7"
 stub_called "access-token passed to api" "access-token: test-key"
 stub_called "Device ID (mac address) passed to api" "ID: AA:BB:CC:DD:EE:FF"
 
-assert_eq "persists refresh_rate for scheduler" "900" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "persists refresh_rate for scheduler" "900" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 
 # variant with query parameters, as sent for signed image urls
 cat > "${SB}/response.json" << 'EOF'
@@ -48,26 +48,26 @@ cat > "${SB}/response.json" << 'EOF'
 EOF
 
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
-assert_eq "persists clamped below-floor refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "persists clamped below-floor refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 
 # a failed fetch must reset refresh_rate so the scheduler retries soon
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 export STUB_CURL_API_BODY=""
 export STUB_CURL_API_BODY_FILE=""
 
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "empty api response yields no image url" "" "${out}"
-assert_eq "empty api response resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "empty api response resets refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 export STUB_CURL_API_EXIT=7
 
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "failed api call yields no image url" "" "${out}"
-assert_eq "failed api call resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "failed api call resets refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 
 # bad api key: TRMNL answers HTTP 500 with an error body instead of image json
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 cat > "${SB}/response.json" << 'EOF'
 {"status":500,"error":"Device not found","reset_firmware":true}
 EOF
@@ -78,17 +78,17 @@ ram_log=/tmp/trmndle_new.log
 
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "http 500 error yields no image url" "" "${out}"
-assert_eq "http 500 error resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "http 500 error resets refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 assert_contains "http 500 error logged with status code" "TRMNL API error (HTTP 500)" "$(cat "${ram_log}")"
 assert_contains "bad api key hint logged" "TRMNL_API_KEY" "$(cat "${ram_log}")"
 
 # some api errors ride on http 200; the error body must still be detected
-printf '23166\n' > "${SB}/refresh_rate"
+printf '23166\n' > "/tmp/trmndle_refresh_rate"
 export STUB_CURL_API_HTTP_CODE=200
 
 out="$(cd "${SB}" && . ./config.sh && . ./utils.sh && . ./trmnl.sh && get_trmnl_image)"
 assert_eq "http 200 error body yields no image url" "" "${out}"
-assert_eq "http 200 error body resets refresh_rate" "300" "$(cat "${SB}/refresh_rate" 2> /dev/null)"
+assert_eq "http 200 error body resets refresh_rate" "300" "$(cat "/tmp/trmndle_refresh_rate" 2> /dev/null)"
 assert_contains "http 200 error body logged as api error" "TRMNL API error (HTTP 200)" "$(cat "${ram_log}")"
 
 drop_sandbox

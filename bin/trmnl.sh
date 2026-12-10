@@ -2,7 +2,7 @@
 # TRMNL API helpers: fetch the screensaver image url and device info.
 
 reset_refresh_rate() {
-  echo 300 > refresh_rate
+  echo 300 > "${REFRESH_RATE_FILE}"
 }
 
 get_trmnl_image() {
@@ -83,7 +83,7 @@ get_trmnl_image() {
         [ "${refresh_rate}" -lt "${min_refresh_rate}" ] && refresh_rate="${min_refresh_rate}"
 
         # Store for later wake-up scheduling
-        echo "${refresh_rate}" > refresh_rate
+        echo "${refresh_rate}" > "${REFRESH_RATE_FILE}"
       fi
       ;;
   esac

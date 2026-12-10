@@ -45,7 +45,7 @@ fi
 get_next_update_seconds() {
   local min_refresh_rate=300
   local refresh_rate
-  refresh_rate="$(cat refresh_rate 2> /dev/null)"
+  refresh_rate="$(cat "${REFRESH_RATE_FILE}" 2> /dev/null)"
   case "${refresh_rate}" in '' | *[!0-9]* | ??????*) refresh_rate="" ;; esac
   if [ -z "${refresh_rate}" ] || [ "${refresh_rate}" -lt "${min_refresh_rate}" ]; then
     refresh_rate="${min_refresh_rate}"
@@ -89,7 +89,7 @@ do_update_cycle() {
   local update_pid=$!
 
   # Wait for update to complete with timeout
-  local timeout=20 # 20 seconds
+  local timeout=50 # 50 seconds
   local elapsed=0
 
   while [ "${elapsed}" -lt "${timeout}" ]; do

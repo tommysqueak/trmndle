@@ -34,6 +34,12 @@ else
   exit
 fi
 
+# USB mass storage active - stay off FAT and network
+if ! is_userstore_available; then
+  logger "Skipping update - userstore not available (USB mass storage active)"
+  exit 0
+fi
+
 # Check WiFi connection status
 wifi_connection="$(lipc-get-prop com.lab126.wifid cmState)"
 logger "WiFi connection state: ${wifi_connection}"
@@ -62,9 +68,7 @@ if [ "${curl_exit_code}" -eq 0 ]; then
       eips -f -g "${SCREENSAVERFILE}"
     fi
   else
-    fail_msg="downloaded image is not a valid PNG image from ${image_url}"
-    logger "${fail_msg}"
-    echo "$(date): ${fail_msg}" >> "${LOGFILE}"
+    logger "downloaded image is not a valid PNG image from ${image_url}"
 
     rm -f "${TMPFILE}"
     logger "Removed invalid temporary file ${TMPFILE}"
@@ -73,24 +77,18 @@ if [ "${curl_exit_code}" -eq 0 ]; then
     exit 1
   fi
 else
-  # Log detailed curl failure information
-  fail_msg="curl failed with exit code ${curl_exit_code} when downloading ${image_url}"
-  logger "${fail_msg}"
-  echo "$(date): ${fail_msg}" >> "${LOGFILE}"
+  logger "curl failed with exit code ${curl_exit_code} when downloading ${image_url}"
 
-  # Log curl error output if available
   if [ -n "${curl_output}" ]; then
-    echo "$(date): curl error output: ${curl_output}" >> "${LOGFILE}"
     logger "curl error: ${curl_output}"
   fi
 
-  # Log common curl exit code meanings
   case "${curl_exit_code}" in
-    6) echo "$(date): curl error: Could not resolve host" >> "${LOGFILE}" ;;
-    7) echo "$(date): curl error: Could not connect to host" >> "${LOGFILE}" ;;
-    22) echo "$(date): curl error: HTTP response >= 400" >> "${LOGFILE}" ;;
-    28) echo "$(date): curl error: Operation timed out" >> "${LOGFILE}" ;;
-    *) echo "$(date): curl error: Unknown exit code ${curl_exit_code}" >> "${LOGFILE}" ;;
+    6) logger "curl error: Could not resolve host" ;;
+    7) logger "curl error: Could not connect to host" ;;
+    22) logger "curl error: HTTP response >= 400" ;;
+    28) logger "curl error: Operation timed out" ;;
+    *) logger "curl error: Unknown exit code ${curl_exit_code}" ;;
   esac
 
   # Clean up temp file if it exists but is incomplete
