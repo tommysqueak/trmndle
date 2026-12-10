@@ -6,9 +6,9 @@
 - Ultra low power consumption, can run nearly a week on single charge
 
 ## What You Need
-- A (jailbroken)[https://kindlemodding.org/jailbreaking/index.html] kindle, greater than 5th Generation Paperwhite 1
+- A [jailbroken](https://kindlemodding.org/jailbreaking/index.html) kindle, greater than 5th Generation Paperwhite 1
 - A TRMNL service to provide the images & update schedule. One of:
-  - Your own server - [BYOD/S (Bring your device and server)](https://docs.trmnl.com/go/diy/byod-s) 
+  - Your own server - [BYOD/S (Bring your device and server)](https://docs.trmnl.com/go/diy/byod-s)
   - The official TRMNL service - [BYOD setup](https://trmnl.com/byod)
 
 ## Installation
@@ -25,30 +25,30 @@
 1. Download `trmndle.zip` from the [latest release](https://github.com/tommysqueak/trmndle/releases/latest) and unzip it - you get a `trmndle` folder
 
 2. Make a copy of `trmndle/bin/config_example.sh` to `trmndle/bin/config.sh` and edit it with your settings:
-  - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
-  - `TRMNL_API_KEY` - Your TRMNL access token
-  - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - the default is `/mnt/us/screensavers`; linkss users switch to the linkss paths documented in `config_example.sh`
+    - `TRMNL_BASE_URL` - Your TRMNL API endpoint e.g. http://trmnl.local (don't end the URL with a '/')
+    - `TRMNL_API_KEY` - Your TRMNL access token
+    - `SCREENSAVERFOLDER` & `SCREENSAVERFILE` - the default is `/mnt/us/screensavers`; linkss users switch to the linkss paths documented in `config_example.sh`
 
 3. Copy the `trmndle` folder to your kindle at /mnt/us/extensions/trmndle, use either:
-  a) USB - Connect a USB cable to Kindle and your computer and copy the folder to /mnt/us/extensions
-  b) SSH - 
-   ```bash
-   ssh root@kindle mkdir -p /mnt/us/extensions/trmndle
-   scp -r trmndle/* root@kindle:/mnt/us/extensions/trmndle/
-   ```
-   Replace `root@kindle` with your device's host or IP.
+   - a) USB - Connect a USB cable to Kindle and your computer and copy the folder to /mnt/us/extensions
+   - b) SSH -
+     ```bash
+     ssh root@kindle mkdir -p /mnt/us/extensions/trmndle
+     scp -r trmndle/* root@kindle:/mnt/us/extensions/trmndle/
+     ```
+     Replace `root@kindle` with your device's host or IP.
 
 4. Copy the launcher files (not needed if it's a KUAL installation) - copy the scripts from the `trmndle/documents/` folder into the kindle's `documents` folder:
-  a) USB - Connect a USB cable and copy them across
-  b) SSH - 
-   ```bash
-   scp trmndle/documents/*.sh root@kindle:/mnt/us/documents/
-   ```
+   - a) USB - Connect a USB cable and copy them across
+   - b) SSH -
+     ```bash
+     scp trmndle/documents/*.sh root@kindle:/mnt/us/documents/
+     ```
 
 5. Enable the scheduled updating, use either:
-  i) via KUAL - Open KUAL on the kindle navigate to Trmndle and click 'Enable auto-download'
-  ii) via the library - Tap 'Trmndle: Toggle auto-download'
-  iii) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
+   - i) via KUAL - Open KUAL on the kindle navigate to Trmndle and click 'Enable auto-download'
+   - ii) via the library - Tap 'Trmndle: Toggle auto-download'
+   - iii) via SSH - SSH to your kindle and run `sh enable.sh` from the ./bin folder
 
 ### Check the copy
 
@@ -104,7 +104,7 @@ If the image is downloading but your not seeing it happen regularly on a schedul
 
 1. Hold the power button down on the Kindle for 5s to reboot.
 2. Once it restarts, SSH on to your kindle
-4. Press the power button - this should trigger an update and logs
+3. Press the power button - this should trigger an update and logs
 4. Check the logs `tail -f /tmp/trmndle_new.log` and `tail -f /mnt/us/extensions/trmndle/log/trmndle.log`
 5. Run `sh troubleshoot.sh` - this runs checks and will show any problems with setup
 
